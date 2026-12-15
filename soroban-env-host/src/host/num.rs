@@ -18,11 +18,23 @@ macro_rules! impl_wrapping_obj_to_num {
 
 #[macro_export]
 macro_rules! impl_bignum_host_fns {
+    // Exponents and shift counts are inline u32s. For object operands,
+    // avoid the generic conversion that reads four 64-bit pieces through Env.
+    (@read $host:ident, $val:ident, $num:ty, checked_pow) => { u32::from($val) };
+    (@read $host:ident, $val:ident, $num:ty, checked_shl) => { u32::from($val) };
+    (@read $host:ident, $val:ident, $num:ty, checked_shr) => { u32::from($val) };
+    (@read $host:ident, $val:ident, $num:ty $(, $method:ident)?) => {
+        if $val.to_val().is_object() {
+            $host.visit_obj($val.try_into()?, |n: &$num| Ok(*n))?
+        } else {
+            $val.to_val().try_into_val($host)?
+        }
+    };
     (@core $host: ident, $lhs_val: ident, $rhs_val: ident, $maybe_res: ident,
            $method: ident, $num: ty, $cost: ident) => {
         $host.charge_budget(ContractCostType::$cost, None)?;
-        let lhs: $num = $lhs_val.to_val().try_into_val($host)?;
-        let rhs = $rhs_val.to_val().try_into_val($host)?;
+        let lhs: $num = impl_bignum_host_fns!(@read $host, $lhs_val, $num);
+        let rhs = impl_bignum_host_fns!(@read $host, $rhs_val, $num, $method);
         $maybe_res = lhs.$method(rhs);
     };
     ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident) => {
