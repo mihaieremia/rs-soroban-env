@@ -196,6 +196,7 @@ macro_rules! impl_checked_borrow_helpers {
     ($field:ident, $t:ty, $borrow:ident, $borrow_mut:ident) => {
         impl Host {
             #[allow(dead_code, unused_imports)]
+            #[inline(always)]
             pub(crate) fn $borrow(&self) -> Result<std::cell::Ref<'_, $t>, HostError> {
                 use crate::host::error::TryBorrowOrErr;
                 self.0.$field.try_borrow_or_err_with(
@@ -204,6 +205,7 @@ macro_rules! impl_checked_borrow_helpers {
                 )
             }
             #[allow(dead_code, unused_imports)]
+            #[inline(always)]
             pub(crate) fn $borrow_mut(&self) -> Result<std::cell::RefMut<'_, $t>, HostError> {
                 use crate::host::error::TryBorrowOrErr;
                 self.0.$field.try_borrow_mut_or_err_with(
@@ -901,6 +903,7 @@ impl EnvBase for Host {
         x
     }
 
+    #[inline(always)]
     fn tracing_enabled(&self) -> bool {
         if let Ok(disable_tracing) = self.0.disable_tracing.try_borrow() {
             if *disable_tracing {

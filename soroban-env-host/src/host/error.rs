@@ -199,10 +199,12 @@ impl From<HostError> for std::io::Error {
 pub(crate) trait TryBorrowOrErr<T> {
     fn try_borrow_or_err(&self) -> Result<Ref<'_, T>, Error>;
     fn try_borrow_mut_or_err(&self) -> Result<RefMut<'_, T>, Error>;
+    #[inline(always)]
     fn try_borrow_or_err_with(&self, host: &Host, msg: &str) -> Result<Ref<'_, T>, HostError> {
         self.try_borrow_or_err()
             .map_err(|e| host.error(e, msg, &[]))
     }
+    #[inline(always)]
     fn try_borrow_mut_or_err_with(
         &self,
         host: &Host,
