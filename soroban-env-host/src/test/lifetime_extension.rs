@@ -77,6 +77,35 @@ mod separate_instance_code_extension {
     }
 
     #[test]
+    fn code_ttl_allocation_is_independent_of_instance_storage() -> Result<(), crate::HostError> {
+        use crate::xdr::{ContractCostType::MemAlloc, ScMapEntry, ScVal};
+
+        let allocated = |entries: u32, v2: bool| -> Result<_, crate::HostError> {
+            let InstanceCodeTest { host, contract, .. } = InstanceCodeTest::setup();
+            let key = host.contract_instance_ledger_key(&contract)?;
+            let map: Vec<_> = (0..entries)
+                .map(|i| ScMapEntry {
+                    key: ScVal::U32(i),
+                    val: ScVal::U32(i),
+                })
+                .collect();
+            host.store_contract_instance(None, Some(map.try_into().unwrap()), contract, &key)?;
+            let budget = host.budget_ref();
+            budget.reset_tracker()?;
+            if v2 {
+                host.extend_contract_code_ttl_v2(&key, 5000, 0, 5000)?;
+            } else {
+                host.extend_contract_code_ttl_from_contract_id(key, 5, 5000)?;
+            }
+            Ok(budget.get_tracker(MemAlloc)?.inputs)
+        };
+        for v2 in [false, true] {
+            assert_eq!(allocated(0, v2)?, allocated(64, v2)?);
+        }
+        Ok(())
+    }
+
+    #[test]
     fn extend_only_code() {
         let InstanceCodeTest {
             host,

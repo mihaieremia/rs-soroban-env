@@ -97,9 +97,16 @@ impl Host {
         &self,
         entry: &LedgerEntry,
     ) -> Result<ScContractInstance, HostError> {
+        self.borrow_contract_instance(entry)?.metered_clone(self)
+    }
+
+    fn borrow_contract_instance<'a>(
+        &self,
+        entry: &'a LedgerEntry,
+    ) -> Result<&'a ScContractInstance, HostError> {
         match &entry.data {
             LedgerEntryData::ContractData(e) => match &e.val {
-                ScVal::ContractInstance(instance) => instance.metered_clone(self),
+                ScVal::ContractInstance(instance) => Ok(instance),
                 _ => Err(self.err(
                     ScErrorType::Storage,
                     ScErrorCode::InternalError,
@@ -343,12 +350,10 @@ impl Host {
         threshold: u32,
         extend_to: u32,
     ) -> Result<(), HostError> {
-        match self
-            .retrieve_contract_instance_from_storage(&instance_key)?
-            .executable
-        {
+        let entry = self.with_mut_storage(|s| s.get(&instance_key, self, None))?;
+        match &self.borrow_contract_instance(&entry)?.executable {
             ContractExecutable::Wasm(wasm_hash) => {
-                let key = self.contract_code_ledger_key(&wasm_hash)?;
+                let key = self.contract_code_ledger_key(wasm_hash)?;
                 self.try_borrow_storage_mut()?
                     .extend_ttl(self, key, threshold, extend_to, None)?;
             }
@@ -356,10 +361,10 @@ impl Host {
                 // Extend both the executable reference entry (in the owner
                 // contract's storage) and the referenced Wasm code entry, so
                 // that the contract stays both resolvable and executable.
-                let ref_key = self.executable_ref_ledger_key(&external_ref)?;
+                let ref_key = self.executable_ref_ledger_key(external_ref)?;
                 self.try_borrow_storage_mut()?
                     .extend_ttl(self, ref_key, threshold, extend_to, None)?;
-                let wasm_hash = self.resolve_external_ref_wasm_hash(&external_ref)?;
+                let wasm_hash = self.resolve_external_ref_wasm_hash(external_ref)?;
                 let code_key = self.contract_code_ledger_key(&wasm_hash)?;
                 self.try_borrow_storage_mut()?
                     .extend_ttl(self, code_key, threshold, extend_to, None)?;
@@ -392,12 +397,10 @@ impl Host {
         min_extension: u32,
         max_extension: u32,
     ) -> Result<(), HostError> {
-        match self
-            .retrieve_contract_instance_from_storage(instance_key)?
-            .executable
-        {
+        let entry = self.with_mut_storage(|s| s.get(instance_key, self, None))?;
+        match &self.borrow_contract_instance(&entry)?.executable {
             ContractExecutable::Wasm(wasm_hash) => {
-                let key = self.contract_code_ledger_key(&wasm_hash)?;
+                let key = self.contract_code_ledger_key(wasm_hash)?;
                 self.try_borrow_storage_mut()?.extend_ttl_v2(
                     self,
                     key,
@@ -410,7 +413,7 @@ impl Host {
             ContractExecutable::ExternalRef(external_ref) => {
                 // The 'code' scope extends both the executable reference entry
                 // and the referenced Wasm code entry for external-ref contracts.
-                let ref_key = self.executable_ref_ledger_key(&external_ref)?;
+                let ref_key = self.executable_ref_ledger_key(external_ref)?;
                 self.try_borrow_storage_mut()?.extend_ttl_v2(
                     self,
                     ref_key,
@@ -419,7 +422,7 @@ impl Host {
                     max_extension,
                     None,
                 )?;
-                let wasm_hash = self.resolve_external_ref_wasm_hash(&external_ref)?;
+                let wasm_hash = self.resolve_external_ref_wasm_hash(external_ref)?;
                 let code_key = self.contract_code_ledger_key(&wasm_hash)?;
                 self.try_borrow_storage_mut()?.extend_ttl_v2(
                     self,
