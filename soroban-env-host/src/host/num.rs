@@ -18,14 +18,48 @@ macro_rules! impl_wrapping_obj_to_num {
 
 #[macro_export]
 macro_rules! impl_bignum_host_fns {
+    (@compute U256, checked_div, $cost:ident, $h:ident, $x:ident, $y:ident) => {{
+        $h.charge_budget(ContractCostType::$cost, None)?;
+        let result = $x.checked_div_rem($y);
+        if !$h.budget_ref().is_in_shadow_mode()? {
+            $h.with_current_frame_opt(|frame| {
+                if let Some(crate::host::frame::Frame::ContractVM { vm, .. }) = frame {
+                    $h.charge_budget(ContractCostType::MemCpy, Some(112))?;
+                    vm.remainder.set(result.map(|(_, r)| ($x, $y, r)));
+                }
+                Ok(())
+            })?;
+        }
+        result.map(|(q, _)| q)
+    }};
+    (@compute U256, checked_rem_euclid, $cost:ident, $h:ident, $x:ident, $y:ident) => {{
+        let hit = $h.with_current_frame_opt(|frame| {
+            if let Some(crate::host::frame::Frame::ContractVM { vm, .. }) = frame {
+                $h.charge_budget(ContractCostType::MemCpy, Some(112))?;
+                if let Some((a,b,r)) = vm.remainder.get() {
+                    if $h.compare(&a, &$x)? == Ordering::Equal && $h.compare(&b, &$y)? == Ordering::Equal {
+                        return Ok(Some(r));
+                    }
+                }
+            }
+            Ok(None)
+        })?;
+        if hit.is_some() { hit } else {
+            $h.charge_budget(ContractCostType::$cost, None)?;
+            $x.checked_rem_euclid($y)
+        }
+    }};
+    (@compute $num:ident, $op:ident, $cost:ident, $h:ident, $x:ident, $y:ident) => {{
+        $h.charge_budget(ContractCostType::$cost, None)?;
+        $x.$op($y)
+    }};
     (@core $host: ident, $lhs_val: ident, $rhs_val: ident, $maybe_res: ident,
-           $method: ident, $num: ty, $cost: ident) => {
-        $host.charge_budget(ContractCostType::$cost, None)?;
+           $method: ident, $num: ident, $cost: ident) => {
         let lhs: $num = $lhs_val.to_val().try_into_val($host)?;
         let rhs = $rhs_val.to_val().try_into_val($host)?;
-        $maybe_res = lhs.$method(rhs);
+        $maybe_res = impl_bignum_host_fns!(@compute $num, $method, $cost, $host, lhs, rhs);
     };
-    ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident) => {
+    ($host_fn: ident, $method: ident, $num: ident, $valty: ty, $operand_valty: ty, $cost: ident) => {
         fn $host_fn(
             &self,
             _vmcaller: &mut VmCaller<Self::VmUserState>,
@@ -47,7 +81,7 @@ macro_rules! impl_bignum_host_fns {
             Ok(res.try_into_val(host)?)
         }
     };
-    ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident, checked) => {
+    ($host_fn: ident, $method: ident, $num: ident, $valty: ty, $operand_valty: ty, $cost: ident, checked) => {
         fn $host_fn(
             &self,
             _vmcaller: &mut VmCaller<Self::VmUserState>,

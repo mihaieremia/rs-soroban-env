@@ -1102,8 +1102,8 @@ mod test {
         // contract), so 2 writes/bumps are expected.
         expect![[r#"
             InvocationResources {
-                instructions: 4146842,
-                mem_bytes: 2868943,
+                instructions: 4147738,
+                mem_bytes: 2869199,
                 disk_read_entries: 0,
                 memory_read_entries: 2,
                 write_entries: 2,
@@ -1120,8 +1120,8 @@ mod test {
             DetailedInvocationResources {
                 invocation: CreateContractEntryPoint,
                 resources: SubInvocationResources {
-                    instructions: 4146842,
-                    mem_bytes: 2868943,
+                    instructions: 4147738,
+                    mem_bytes: 2869199,
                     disk_read_entries: 0,
                     memory_read_entries: 2,
                     write_entries: 2,
@@ -1156,8 +1156,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 311545,
-                mem_bytes: 1139098,
+                instructions: 311993,
+                mem_bytes: 1139226,
                 disk_read_entries: 0,
                 memory_read_entries: 3,
                 write_entries: 0,
@@ -1183,8 +1183,8 @@ mod test {
                     ),
                 ),
                 resources: SubInvocationResources {
-                    instructions: 311545,
-                    mem_bytes: 1139098,
+                    instructions: 311993,
+                    mem_bytes: 1139226,
                     disk_read_entries: 0,
                     memory_read_entries: 3,
                     write_entries: 0,
@@ -1217,8 +1217,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 315596,
-                mem_bytes: 1139641,
+                instructions: 316044,
+                mem_bytes: 1139769,
                 disk_read_entries: 0,
                 memory_read_entries: 3,
                 write_entries: 1,
@@ -1243,8 +1243,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 310844,
-                mem_bytes: 1138946,
+                instructions: 311292,
+                mem_bytes: 1139074,
                 disk_read_entries: 0,
                 memory_read_entries: 3,
                 write_entries: 0,
@@ -1269,8 +1269,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 317507,
-                mem_bytes: 1139997,
+                instructions: 317955,
+                mem_bytes: 1140125,
                 disk_read_entries: 0,
                 memory_read_entries: 3,
                 write_entries: 1,
@@ -1295,8 +1295,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 311357,
-                mem_bytes: 1139014,
+                instructions: 311805,
+                mem_bytes: 1139142,
                 disk_read_entries: 0,
                 memory_read_entries: 3,
                 write_entries: 0,
@@ -1321,8 +1321,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 312582,
-                mem_bytes: 1139366,
+                instructions: 313030,
+                mem_bytes: 1139494,
                 disk_read_entries: 0,
                 memory_read_entries: 3,
                 write_entries: 0,
@@ -1347,8 +1347,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 312984,
-                mem_bytes: 1139366,
+                instructions: 313432,
+                mem_bytes: 1139494,
                 disk_read_entries: 0,
                 memory_read_entries: 3,
                 write_entries: 0,
@@ -1373,8 +1373,8 @@ mod test {
         assert!(res.is_err());
         expect![[r#"
             InvocationResources {
-                instructions: 312421,
-                mem_bytes: 1139434,
+                instructions: 312869,
+                mem_bytes: 1139562,
                 disk_read_entries: 0,
                 memory_read_entries: 3,
                 write_entries: 0,
@@ -1406,8 +1406,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 315442,
-                mem_bytes: 1139901,
+                instructions: 315890,
+                mem_bytes: 1140029,
                 disk_read_entries: 2,
                 memory_read_entries: 1,
                 write_entries: 2,
@@ -1438,8 +1438,8 @@ mod test {
             .unwrap();
         expect![[r#"
             InvocationResources {
-                instructions: 317979,
-                mem_bytes: 1140348,
+                instructions: 318427,
+                mem_bytes: 1140476,
                 disk_read_entries: 3,
                 memory_read_entries: 0,
                 write_entries: 3,
