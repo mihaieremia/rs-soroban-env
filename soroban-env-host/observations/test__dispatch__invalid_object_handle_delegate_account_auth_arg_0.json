@@ -22,8 +22,7 @@
   "  20 ret create_contract -> Ok(Address(obj#17))": "cpu:1428327, mem:750556, mem_peak:750556, objs:-/9@88676b15, vm:-/-, stk:-, auth:-/-",
   "  21 call call(Address(obj#17), Symbol(test), Vec(obj#19))": "cpu:1428769, mem:750636, mem_peak:750636, objs:-/10@9ae94f7c",
   "  22 push VM:8176a05:test(Address(obj#123))": "cpu:1636227, mem:918263, mem_peak:918263, objs:-/11@7a5a3eb8, vm:65536@b1cd98b9/2@2f94d90d, stk:1@b87b4aed, auth:1@b1b428e/-",
-  "  23 call delegate_account_auth(Address(obj#123))": "cpu:1639132, mem:918333, mem_peak:918333, objs:1@f40b9f61/11@7a5a3eb8, vm:-/-, stk:1@8b053e0d",
-  "  24 pop VM:8176a05:test -> Err(Error(Value, InvalidInput))": "cpu:1639775, vm:65536@b1cd98b9/2@2f94d90d",
-  "  25 ret call -> Err(Error(Value, InvalidInput))": " objs:-/11@7a5a3eb8, vm:-/-, stk:-, auth:-/-",
-  "  26 end": "cpu:1639775, mem:918333, mem_peak:918333, prngs:-/9b4a753, objs:-/11@7a5a3eb8, vm:-/-, evt:-, store:-/2@b88e2047, foot:2@6e0b5e9b, stk:-, auth:-/-"
+  "  23 pop VM:8176a05:test -> Err(Error(Value, InvalidInput))": "cpu:1636812, mem:918295, mem_peak:918295",
+  "  24 ret call -> Err(Error(Value, InvalidInput))": " vm:-/-, stk:-, auth:-/-",
+  "  25 end": "cpu:1636812, mem:918295, mem_peak:918295, prngs:-/9b4a753, objs:-/11@7a5a3eb8, vm:-/-, evt:-, store:-/2@b88e2047, foot:2@6e0b5e9b, stk:-, auth:-/-"
 }

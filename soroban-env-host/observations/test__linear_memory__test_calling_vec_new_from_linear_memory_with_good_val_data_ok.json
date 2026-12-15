@@ -24,7 +24,7 @@
   "  22 push VM:f32e07cc:loadmem2(U32(65280), U32(32))": "cpu:8689766, mem:1909987, mem_peak:1909987, objs:-/11@6b05c54a, vm:65536@b1cd98b9/4@70bfd778, stk:1@1d69a619, auth:1@d114d61d/-",
   "  23 call vec_new_from_linear_memory(U32(65280), U32(32))": "cpu:8692240, mem:1910049, mem_peak:1910049, vm:-/-",
   "  24 ret vec_new_from_linear_memory -> Ok(Vec(obj#23))": "cpu:8702370, mem:1910401, mem_peak:1910401, objs:-/12@bc64db46",
-  "  25 pop VM:f32e07cc:loadmem2 -> Ok(Vec(obj#23))": "cpu:8702865, mem:1910425, mem_peak:1910425, objs:1@f1b74ac7/12@bc64db46, vm:65536@6d331be9/4@70bfd778, stk:1@c2d62433",
-  "  26 ret call -> Ok(Vec(obj#23))": "cpu:8702925, objs:-/12@bc64db46, vm:-/-, stk:-, auth:-/-",
-  "  27 end": "cpu:8702925, mem:1910425, mem_peak:1910425, prngs:-/9b4a753, objs:-/12@bc64db46, vm:-/-, evt:-, store:-/2@79bc0127, foot:2@f3d6c46c, stk:-, auth:-/-"
+  "  25 pop VM:f32e07cc:loadmem2 -> Ok(Vec(obj#23))": "cpu:8702805, mem:1910425, mem_peak:1910425, objs:1@f1b74ac7/12@bc64db46, vm:65536@6d331be9/4@70bfd778, stk:1@c2d62433",
+  "  26 ret call -> Ok(Vec(obj#23))": "cpu:8702865, objs:-/12@bc64db46, vm:-/-, stk:-, auth:-/-",
+  "  27 end": "cpu:8702865, mem:1910425, mem_peak:1910425, prngs:-/9b4a753, objs:-/12@bc64db46, vm:-/-, evt:-, store:-/2@79bc0127, foot:2@f3d6c46c, stk:-, auth:-/-"
 }

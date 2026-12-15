@@ -22,7 +22,7 @@
   "  20 ret create_contract -> Ok(Address(obj#17))": "cpu:8067355, mem:1631857, mem_peak:1631857, objs:-/9@9ba24c49, vm:-/-, stk:-, auth:-/-",
   "  21 call call(Address(obj#17), Symbol(loadmem1), Vec(obj#21))": "cpu:8068377, mem:1632017, mem_peak:1632017, objs:-/11@f585f66b",
   "  22 push VM:e77170c4:loadmem1(Map(obj#19), U32(0), U32(65024), U32(32))": "cpu:8704783, mem:1912283, mem_peak:1912283, objs:-/12@cceea094, vm:65536@b1cd98b9/4@70bfd778, stk:1@8002d8a2, auth:1@87d4a23e/-",
-  "  23 call map_unpack_to_linear_memory(Map(obj#19), U32(0), U32(65024), U32(32))": "cpu:8707700, mem:1912401, mem_peak:1912401, objs:1@2cbe5bc9/12@cceea094, vm:-/-, stk:1@726a3b05",
+  "  23 call map_unpack_to_linear_memory(Map(obj#19), U32(0), U32(65024), U32(32))": "cpu:8707760, mem:1912401, mem_peak:1912401, objs:1@2cbe5bc9/12@cceea094, vm:-/-, stk:1@726a3b05",
   "  24 ret map_unpack_to_linear_memory -> Ok(Void)": "cpu:8720171, mem:1912673, mem_peak:1912673",
   "  25 pop VM:e77170c4:loadmem1 -> Ok(Void)": " vm:65536@1ef083fd/4@70bfd778",
   "  26 ret call -> Ok(Void)": " objs:-/12@cceea094, vm:-/-, stk:-, auth:-/-",

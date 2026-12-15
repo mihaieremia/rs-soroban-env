@@ -1014,7 +1014,7 @@ fn test_two_authorized_trees() {
                 ),
             ),
             resources: SubInvocationResources {
-                instructions: 4202155,
+                instructions: 4200055,
                 mem_bytes: 4059459,
                 disk_read_entries: 1,
                 memory_read_entries: 8,
@@ -1040,7 +1040,7 @@ fn test_two_authorized_trees() {
                         ),
                     ),
                     resources: SubInvocationResources {
-                        instructions: 1909347,
+                        instructions: 1908447,
                         mem_bytes: 2537133,
                         disk_read_entries: 1,
                         memory_read_entries: 4,
@@ -1066,7 +1066,7 @@ fn test_two_authorized_trees() {
                                 ),
                             ),
                             resources: SubInvocationResources {
-                                instructions: 357060,
+                                instructions: 356880,
                                 mem_bytes: 1212369,
                                 disk_read_entries: 0,
                                 memory_read_entries: 1,
@@ -1093,7 +1093,7 @@ fn test_two_authorized_trees() {
                                 ),
                             ),
                             resources: SubInvocationResources {
-                                instructions: 356729,
+                                instructions: 356549,
                                 mem_bytes: 98858,
                                 disk_read_entries: 0,
                                 memory_read_entries: 1,
@@ -1122,7 +1122,7 @@ fn test_two_authorized_trees() {
                         ),
                     ),
                     resources: SubInvocationResources {
-                        instructions: 1910479,
+                        instructions: 1909579,
                         mem_bytes: 309636,
                         disk_read_entries: 0,
                         memory_read_entries: 2,
@@ -1148,7 +1148,7 @@ fn test_two_authorized_trees() {
                                 ),
                             ),
                             resources: SubInvocationResources {
-                                instructions: 358249,
+                                instructions: 358069,
                                 mem_bytes: 210901,
                                 disk_read_entries: 0,
                                 memory_read_entries: 1,
@@ -1175,7 +1175,7 @@ fn test_two_authorized_trees() {
                                 ),
                             ),
                             resources: SubInvocationResources {
-                                instructions: 356651,
+                                instructions: 356471,
                                 mem_bytes: 98735,
                                 disk_read_entries: 0,
                                 memory_read_entries: 0,
@@ -2496,7 +2496,7 @@ fn test_require_auth_within_check_auth() {
                 ),
             ),
             resources: SubInvocationResources {
-                instructions: 1756601,
+                instructions: 1755881,
                 mem_bytes: 3628837,
                 disk_read_entries: 1,
                 memory_read_entries: 10,
@@ -2522,7 +2522,7 @@ fn test_require_auth_within_check_auth() {
                         ),
                     ),
                     resources: SubInvocationResources {
-                        instructions: 1378238,
+                        instructions: 1377518,
                         mem_bytes: 2411381,
                         disk_read_entries: 1,
                         memory_read_entries: 7,
@@ -2548,7 +2548,7 @@ fn test_require_auth_within_check_auth() {
                                 ),
                             ),
                             resources: SubInvocationResources {
-                                instructions: 1066533,
+                                instructions: 1066173,
                                 mem_bytes: 1206994,
                                 disk_read_entries: 1,
                                 memory_read_entries: 3,

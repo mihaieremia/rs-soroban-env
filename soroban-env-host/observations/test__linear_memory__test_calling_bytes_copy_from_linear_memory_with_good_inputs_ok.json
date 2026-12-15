@@ -22,9 +22,9 @@
   "  20 ret create_contract -> Ok(Address(obj#17))": "cpu:8067355, mem:1631857, mem_peak:1631857, objs:-/9@60ca928f, vm:-/-, stk:-, auth:-/-",
   "  21 call call(Address(obj#17), Symbol(loadmem3), Vec(obj#21))": "cpu:8068239, mem:1632017, mem_peak:1632017, objs:-/11@67c88a29",
   "  22 push VM:b05a3e5b:loadmem3(Bytes(obj#19), U32(0), U32(65280), U32(256))": "cpu:8704645, mem:1912283, mem_peak:1912283, objs:-/12@2143c079, vm:65536@b1cd98b9/4@70bfd778, stk:1@5ae93398, auth:1@e28756aa/-",
-  "  23 call bytes_copy_from_linear_memory(Bytes(obj#19), U32(0), U32(65280), U32(256))": "cpu:8707562, mem:1912401, mem_peak:1912401, objs:1@7f18fa80/12@2143c079, vm:-/-, stk:1@34383263",
+  "  23 call bytes_copy_from_linear_memory(Bytes(obj#19), U32(0), U32(65280), U32(256))": "cpu:8707622, mem:1912401, mem_peak:1912401, objs:1@7f18fa80/12@2143c079, vm:-/-, stk:1@34383263",
   "  24 ret bytes_copy_from_linear_memory -> Ok(Bytes(obj#25))": "cpu:8713530, mem:1912753, mem_peak:1912753, objs:1@7f18fa80/13@13b0a5d1",
-  "  25 pop VM:b05a3e5b:loadmem3 -> Ok(Bytes(obj#25))": "cpu:8714025, mem:1912777, mem_peak:1912777, objs:2@92d384d3/13@13b0a5d1, vm:65536@72ee363d/4@70bfd778, stk:1@ddcede9",
-  "  26 ret call -> Ok(Bytes(obj#25))": "cpu:8714085, objs:-/13@13b0a5d1, vm:-/-, stk:-, auth:-/-",
-  "  27 end": "cpu:8714085, mem:1912777, mem_peak:1912777, prngs:-/9b4a753, objs:-/13@13b0a5d1, vm:-/-, evt:-, store:-/2@99a53343, foot:2@8969b218, stk:-, auth:-/-"
+  "  25 pop VM:b05a3e5b:loadmem3 -> Ok(Bytes(obj#25))": "cpu:8713965, mem:1912777, mem_peak:1912777, objs:2@92d384d3/13@13b0a5d1, vm:65536@72ee363d/4@70bfd778, stk:1@ddcede9",
+  "  26 ret call -> Ok(Bytes(obj#25))": "cpu:8714025, objs:-/13@13b0a5d1, vm:-/-, stk:-, auth:-/-",
+  "  27 end": "cpu:8714025, mem:1912777, mem_peak:1912777, prngs:-/9b4a753, objs:-/13@13b0a5d1, vm:-/-, evt:-, store:-/2@99a53343, foot:2@8969b218, stk:-, auth:-/-"
 }

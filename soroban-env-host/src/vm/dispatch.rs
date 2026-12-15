@@ -16,9 +16,12 @@ use wasmi::{
     Value,
 };
 
-pub(crate) trait RelativeObjectConversion: WasmiMarshal {
-    fn absolute_to_relative(self, _host: &Host) -> Result<Self, HostError> {
-        Ok(self)
+pub(crate) trait RelativeObjectConversion: WasmiMarshal + CheckedEnvArg {
+    fn check_dispatch_arg(self, host: &Host) -> Result<Self, HostError> {
+        self.check_env_arg(host)
+    }
+    fn absolute_to_relative(self, host: &Host) -> Result<Self, HostError> {
+        self.check_env_arg(host)
     }
     fn relative_to_absolute(self, _host: &Host) -> Result<Self, HostError> {
         Ok(self)
@@ -41,7 +44,21 @@ pub(crate) trait RelativeObjectConversion: WasmiMarshal {
 macro_rules! impl_relative_object_conversion {
     ($T:ty) => {
         impl RelativeObjectConversion for $T {
+            fn check_dispatch_arg(self, host: &Host) -> Result<Self, HostError> {
+                // Marshalling checked the value encoding and the wrapper type.
+                // Object references came from a checked frame entry whose tag
+                // matched the guest tag during relative_to_absolute.
+                if Val::from(self).is_object() {
+                    Ok(self)
+                } else {
+                    self.check_env_arg(host)
+                }
+            }
+
             fn absolute_to_relative(self, host: &Host) -> Result<Self, HostError> {
+                if !Val::from(self).is_object() {
+                    return self.check_env_arg(host);
+                }
                 Ok(Self::try_from(host.absolute_to_relative(self.into())?)?)
             }
 
@@ -251,7 +268,7 @@ macro_rules! generate_dispatch_functions {
                     // happens to be a natural switching point for that: we have
                     // conversions to and from both Val and i64 / u64 for
                     // wasmi::Value.
-                    let res: Result<_, HostError> = host.$fn_id(&mut vmcaller, $(<$type>::check_env_arg(<$type>::try_marshal_from_relative_value(Value::I64($arg), &host)?, &host)?),*);
+                    let res: Result<_, HostError> = host.$fn_id(&mut vmcaller, $(<$type>::try_marshal_from_relative_value(Value::I64($arg), &host)?.check_dispatch_arg(&host)?),*);
 
                     if host.tracing_enabled()
                     {
@@ -270,7 +287,7 @@ macro_rules! generate_dispatch_functions {
 
                     let res = match res {
                         Ok(ok) => {
-                            let ok = ok.check_env_arg(&host)?;
+                            // Validate at export, before registering any object.
                             let val: Value = ok.marshal_relative_from_self(&host)?;
                             if let Value::I64(v) = val {
                                 Ok((v,))

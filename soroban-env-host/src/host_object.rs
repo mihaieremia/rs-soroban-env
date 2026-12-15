@@ -423,7 +423,13 @@ impl Host {
     }
 
     pub(crate) fn absolute_to_relative(&self, val: Val) -> Result<Val, HostError> {
+        // Validate every ingress to the frame table, including arguments and
+        // linear-memory exports. Both tables are append-only for their lifetime.
         if let Ok(obj) = Object::try_from(val) {
+            if !val.is_good() {
+                return Err((ScErrorType::Value, ScErrorCode::InvalidInput).into());
+            }
+            self.check_export_object(obj)?;
             let handle = obj.get_handle();
             return if is_relative_object_handle(handle) {
                 // This gets "internal error" because we should never have found
@@ -466,7 +472,14 @@ impl Host {
         // charge for the new host object, which is just the amortized cost of a
         // single `HostObject` allocation
         metered_clone::charge_heap_alloc::<HostObject>(1, self)?;
-        self.try_borrow_objects_mut()?.push(HOT::inject(hot, self)?);
+        let object = HOT::inject(hot, self)?;
+        let reference = HOT::new_from_handle(handle).into();
+        self.check_object_tag(reference, &object)?;
+        self.try_borrow_objects_mut()?.push(object);
+        // Diagnostics must not change the last real export proof.
+        if !self.budget_ref().is_in_shadow_mode()? {
+            self.remember_checked_object(reference);
+        }
         Ok(HOT::new_from_handle(handle))
     }
 
@@ -538,5 +551,37 @@ impl Host {
             )),
             Some(hot) => f(hot),
         })
+    }
+}
+
+#[cfg(test)]
+mod export_tests {
+    use super::*;
+
+    #[test]
+    fn only_latest_real_object_uses_export_proof() -> Result<(), HostError> {
+        let host = Host::default();
+        let obj: Object = host.add_host_object(3_u64)?.into();
+        let visits = || {
+            host.budget_ref()
+                .get_tracker(ContractCostType::VisitObject)
+                .unwrap()
+                .iterations
+        };
+        let before = visits();
+        host.check_export_object(obj)?;
+        host.budget_ref().with_shadow_mode(|| {
+            host.add_host_object(4_u64)?;
+            Ok(())
+        });
+        host.check_export_object(obj)?;
+        assert_eq!(visits(), before);
+        let wrong = Object::from_handle_and_tag(obj.get_handle(), crate::Tag::I64Object);
+        assert!(host.check_export_object(wrong).is_err());
+        host.add_host_object(5_u64)?;
+        let before = visits();
+        host.check_export_object(obj)?;
+        assert_eq!(visits(), before + 1);
+        Ok(())
     }
 }
