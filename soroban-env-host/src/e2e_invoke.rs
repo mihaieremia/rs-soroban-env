@@ -249,7 +249,10 @@ fn get_ledger_changes<S: EntryTTLSource + ?Sized>(
         else {
             continue;
         };
-        let mut entry_change = LedgerEntryChange::default();
+        let mut entry_change = LedgerEntryChange {
+            encoded_key: Vec::with_capacity(64),
+            ..Default::default()
+        };
         metered_write_xdr(budget, key, &mut entry_change.encoded_key)?;
         let durability = get_key_durability(key);
 
@@ -315,7 +318,7 @@ fn get_ledger_changes<S: EntryTTLSource + ?Sized>(
             AccessType::ReadWrite => {
                 if let Some((entry, _)) = maybe_new_entry_with_live_until_ledger {
                     let entry = entry.decoded(budget)?;
-                    let mut entry_buf = vec![];
+                    let mut entry_buf = Vec::with_capacity(128);
                     metered_write_xdr(budget, entry.as_ref(), &mut entry_buf)?;
                     entry_change.new_entry_size_bytes_for_rent = entry_size_for_rent(
                         budget,
@@ -367,7 +370,10 @@ fn add_footprint_only_ledger_changes(
             if storage.map.contains_key::<Rc<LedgerKey>>(key, budget)? {
                 continue;
             }
-            let mut entry_change = LedgerEntryChange::default();
+            let mut entry_change = LedgerEntryChange {
+                encoded_key: Vec::with_capacity(64),
+                ..Default::default()
+            };
             metered_write_xdr(budget, key.as_ref(), &mut entry_change.encoded_key)?;
             entry_change.read_only = matches!(*access_type, AccessType::ReadOnly);
             Vec::<LedgerEntryChange>::charge_bulk_init_cpy(1, budget)?;
@@ -1030,7 +1036,7 @@ pub fn encode_contract_events(budget: &Budget, events: &Events) -> Result<Vec<Ve
         .iter()
         .filter(|e| !e.failed_call && e.event.type_ != ContractEventType::Diagnostic)
         .map(|e| {
-            let mut buf = vec![];
+            let mut buf = Vec::with_capacity(128);
             metered_write_xdr(budget, &e.event, &mut buf)?;
             Ok(buf)
         })
