@@ -511,6 +511,7 @@ where
         false,
     )?;
 
+    let storage_map = Rc::metered_new(storage_map, budget)?;
     let init_storage_map = storage_map.metered_clone(budget)?;
 
     let storage = Storage::with_enforcing_footprint_and_map(footprint, storage_map);
@@ -559,7 +560,7 @@ where
         let ledger_changes = get_ledger_changes(
             &budget,
             &storage,
-            &init_storage_map,
+            init_storage_map.as_ref(),
             &resources.footprint,
             &initial_entry_sizes_for_rent,
             min_live_until_ledger,
@@ -944,7 +945,7 @@ pub fn invoke_host_function_in_recording_mode(
                 ledger_seq,
                 true,
             )?;
-        let _init_storage_clone = init_storage.metered_clone(budget)?;
+        let _init_storage_clone = Rc::metered_new(init_storage, budget)?.metered_clone(budget)?;
         Ok((
             footprint,
             disk_read_bytes,

@@ -183,7 +183,8 @@ pub(crate) enum FootprintMode {
 pub struct Storage {
     pub(crate) footprint: Footprint,
     pub(crate) mode: FootprintMode,
-    pub(crate) map: StorageMap,
+    // Inserts replace the entire immutable map. Rollback points only need its handle.
+    pub(crate) map: Rc<StorageMap>,
 }
 
 /// Helper struct holding common state for TTL extension operations.
@@ -203,6 +204,16 @@ impl TtlExtensionInfo {
 // Notes on metering: all storage operations: `put`, `get`, `del`, `has` are
 // covered by the underlying [MeteredOrdMap] and the [Footprint]'s own map.
 impl Storage {
+    pub(crate) fn insert_entry(
+        &mut self,
+        key: Rc<LedgerKey>,
+        value: Option<HostEntryWithLiveUntil>,
+        budget: &Budget,
+    ) -> Result<(), HostError> {
+        self.map = Rc::metered_new(self.map.insert(key, value, budget)?, budget)?;
+        Ok(())
+    }
+
     /// Only a subset of Stellar's XDR ledger key or entry types are supported
     /// by Soroban: accounts, trustlines, contract code and data. The rest are
     /// never used by stellar-core when interacting with the Soroban host, nor
@@ -234,11 +245,14 @@ impl Storage {
     /// Constructs a new [Storage] in [FootprintMode::Enforcing] using a
     /// given [Footprint] and a storage map populated with all the keys
     /// listed in the [Footprint].
-    pub(crate) fn with_enforcing_footprint_and_map(footprint: Footprint, map: StorageMap) -> Self {
+    pub(crate) fn with_enforcing_footprint_and_map(
+        footprint: Footprint,
+        map: impl Into<Rc<StorageMap>>,
+    ) -> Self {
         Self {
             mode: FootprintMode::Enforcing,
             footprint,
-            map,
+            map: map.into(),
         }
     }
 
@@ -398,7 +412,7 @@ impl Storage {
             )),
             None => None,
         };
-        self.map = self.map.insert(Rc::clone(key), val, host.budget_ref())?;
+        self.insert_entry(Rc::clone(key), val, host.budget_ref())?;
         Ok(())
     }
 
@@ -563,7 +577,7 @@ impl Storage {
         new_live_until: u32,
     ) -> Result<(), HostError> {
         if new_live_until > ttl_ext_info.old_live_until {
-            self.map = self.map.insert(
+            self.insert_entry(
                 key,
                 Some((ttl_ext_info.entry, Some(new_live_until))),
                 host.budget_ref(),
@@ -784,7 +798,7 @@ impl Storage {
                         }
                         None => None,
                     };
-                    self.map = self.map.insert(key.clone(), value, host.budget_ref())?;
+                    self.insert_entry(key.clone(), value, host.budget_ref())?;
                 }
                 self.footprint.record_access(key, ty, host.budget_ref())?;
                 self.handle_maybe_expired_entry(key, host)?;
@@ -819,7 +833,7 @@ impl Storage {
                     if live_until < li.sequence_number {
                         match durability {
                             ContractDataDurability::Temporary => {
-                                self.map = self.map.insert(key.clone(), None, budget)?;
+                                self.insert_entry(key.clone(), None, budget)?;
                             }
                             ContractDataDurability::Persistent => {
                                 self.footprint
@@ -834,7 +848,7 @@ impl Storage {
                                         "persistent entry TTL overflow, ledger is mis-configured",
                                         &[],)
                                     })?;
-                                self.map = self.map.insert(
+                                self.insert_entry(
                                     key.clone(),
                                     Some((entry.clone(), Some(new_live_until))),
                                     budget,
