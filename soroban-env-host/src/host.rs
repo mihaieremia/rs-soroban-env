@@ -99,6 +99,7 @@ struct HostImpl {
     source_account: RefCell<Option<AccountId>>,
     ledger: RefCell<Option<LedgerInfo>>,
     objects: RefCell<Vec<HostObject>>,
+    last_checked_object: core::cell::Cell<Option<u64>>,
     storage: RefCell<Storage>,
     context_stack: RefCell<Vec<Context>>,
     // Note: budget is refcounted and is _not_ deep-cloned when you call HostImpl::deep_clone,
@@ -361,6 +362,47 @@ impl Debug for Host {
 }
 
 impl Host {
+    pub(crate) fn check_object_tag(&self, obj: Object, hobj: &HostObject) -> Result<(), HostError> {
+        use crate::{xdr, Tag};
+        match (hobj, obj.to_val().get_tag()) {
+            (HostObject::Vec(_), Tag::VecObject)
+            | (HostObject::Map(_), Tag::MapObject)
+            | (HostObject::U64(_), Tag::U64Object)
+            | (HostObject::I64(_), Tag::I64Object)
+            | (HostObject::TimePoint(_), Tag::TimepointObject)
+            | (HostObject::Duration(_), Tag::DurationObject)
+            | (HostObject::U128(_), Tag::U128Object)
+            | (HostObject::I128(_), Tag::I128Object)
+            | (HostObject::U256(_), Tag::U256Object)
+            | (HostObject::I256(_), Tag::I256Object)
+            | (HostObject::Bytes(_), Tag::BytesObject)
+            | (HostObject::String(_), Tag::StringObject)
+            | (HostObject::Symbol(_), Tag::SymbolObject)
+            | (HostObject::Address(_), Tag::AddressObject)
+            | (HostObject::MuxedAddress(_), Tag::MuxedAddressObject)
+            | (HostObject::ExecutableTag(_), Tag::ExecutableTagObject) => Ok(()),
+            _ => Err(self.err(
+                xdr::ScErrorType::Value,
+                xdr::ScErrorCode::InvalidInput,
+                "mis-tagged object reference",
+                &[],
+            )),
+        }
+    }
+
+    pub(crate) fn check_export_object(&self, obj: Object) -> Result<(), HostError> {
+        if self.0.last_checked_object.get() == Some(obj.to_val().get_payload()) {
+            return Ok(());
+        }
+        self.check_obj_integrity(obj)
+    }
+
+    pub(crate) fn remember_checked_object(&self, obj: Object) {
+        self.0
+            .last_checked_object
+            .set(Some(obj.to_val().get_payload()));
+    }
+
     /// Constructs a new [`Host`] that will use the provided [`Storage`] for
     /// contract-data access functions such as
     /// [`Env::get_contract_data`].
@@ -372,6 +414,7 @@ impl Host {
             source_account: RefCell::new(None),
             ledger: RefCell::new(None),
             objects: Default::default(),
+            last_checked_object: Default::default(),
             storage: RefCell::new(storage),
             context_stack: Default::default(),
             budget,
@@ -811,31 +854,7 @@ impl EnvBase for Host {
     }
 
     fn check_obj_integrity(&self, obj: Object) -> Result<(), HostError> {
-        use crate::{xdr, Tag};
-        self.visit_obj_untyped(obj, |hobj| match (hobj, obj.to_val().get_tag()) {
-            (HostObject::Vec(_), Tag::VecObject)
-            | (HostObject::Map(_), Tag::MapObject)
-            | (HostObject::U64(_), Tag::U64Object)
-            | (HostObject::I64(_), Tag::I64Object)
-            | (HostObject::TimePoint(_), Tag::TimepointObject)
-            | (HostObject::Duration(_), Tag::DurationObject)
-            | (HostObject::U128(_), Tag::U128Object)
-            | (HostObject::I128(_), Tag::I128Object)
-            | (HostObject::U256(_), Tag::U256Object)
-            | (HostObject::I256(_), Tag::I256Object)
-            | (HostObject::Bytes(_), Tag::BytesObject)
-            | (HostObject::String(_), Tag::StringObject)
-            | (HostObject::Symbol(_), Tag::SymbolObject)
-            | (HostObject::Address(_), Tag::AddressObject)
-            | (HostObject::MuxedAddress(_), Tag::MuxedAddressObject)
-            | (HostObject::ExecutableTag(_), Tag::ExecutableTagObject) => Ok(()),
-            _ => Err(self.err(
-                xdr::ScErrorType::Value,
-                xdr::ScErrorCode::InvalidInput,
-                "mis-tagged object reference",
-                &[],
-            )),
-        })
+        self.visit_obj_untyped(obj, |hobj| self.check_object_tag(obj, hobj))
     }
 
     // This function is somewhat subtle.
