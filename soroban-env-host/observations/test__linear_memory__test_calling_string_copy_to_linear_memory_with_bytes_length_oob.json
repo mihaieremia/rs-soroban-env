@@ -22,7 +22,7 @@
   "  20 ret create_contract -> Ok(Address(obj#17))": "cpu:8067355, mem:1631857, mem_peak:1631857, objs:-/9@bc3ac248, vm:-/-, stk:-, auth:-/-",
   "  21 call call(Address(obj#17), Symbol(loadmem3), Vec(obj#21))": "cpu:8068239, mem:1632017, mem_peak:1632017, objs:-/11@f1eb2b1f",
   "  22 push VM:b1010621:loadmem3(String(obj#19), U32(0), U32(65281), U32(256))": "cpu:8704645, mem:1912283, mem_peak:1912283, objs:-/12@a4ccae97, vm:65536@b1cd98b9/4@70bfd778, stk:1@809c6bc, auth:1@e28756aa/-",
-  "  23 call string_copy_to_linear_memory(String(obj#19), U32(0), U32(65281), U32(256))": "cpu:8707562, mem:1912401, mem_peak:1912401, objs:1@e2cd4e6b/12@a4ccae97, vm:-/-, stk:1@99d679f9",
+  "  23 call string_copy_to_linear_memory(String(obj#19), U32(0), U32(65281), U32(256))": "cpu:8707622, mem:1912401, mem_peak:1912401, objs:1@e2cd4e6b/12@a4ccae97, vm:-/-, stk:1@99d679f9",
   "  24 ret string_copy_to_linear_memory -> Err(Error(WasmVm, IndexBounds))": "cpu:8712503",
   "  25 pop VM:b1010621:loadmem3 -> Err(Error(WasmVm, IndexBounds))": " vm:65536@72ee363d/4@70bfd778",
   "  26 ret call -> Err(Error(WasmVm, IndexBounds))": " objs:-/12@a4ccae97, vm:-/-, stk:-, auth:-/-",

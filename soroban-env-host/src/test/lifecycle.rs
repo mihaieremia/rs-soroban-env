@@ -1835,7 +1835,7 @@ mod cap_58_constructor {
                     DetailedInvocationResources {
                         invocation: CreateContractEntryPoint,
                         resources: SubInvocationResources {
-                            instructions: 885209,
+                            instructions: 885089,
                             mem_bytes: 3477276,
                             disk_read_entries: 0,
                             memory_read_entries: 6,
@@ -1861,7 +1861,7 @@ mod cap_58_constructor {
                                     ),
                                 ),
                                 resources: SubInvocationResources {
-                                    instructions: 620149,
+                                    instructions: 620029,
                                     mem_bytes: 2342219,
                                     disk_read_entries: 0,
                                     memory_read_entries: 4,
@@ -1993,7 +1993,7 @@ mod cap_58_constructor {
                             ),
                         ),
                         resources: SubInvocationResources {
-                            instructions: 2395098,
+                            instructions: 2393478,
                             mem_bytes: 4785508,
                             disk_read_entries: 0,
                             memory_read_entries: 8,
@@ -2019,7 +2019,7 @@ mod cap_58_constructor {
                                     ),
                                 ),
                                 resources: SubInvocationResources {
-                                    instructions: 910752,
+                                    instructions: 910632,
                                     mem_bytes: 2390878,
                                     disk_read_entries: 0,
                                     memory_read_entries: 4,
