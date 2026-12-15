@@ -3814,7 +3814,7 @@ fn test_custom_account_auth() {
                 ),
             ),
             resources: SubInvocationResources {
-                instructions: 1144595,
+                instructions: 1134987,
                 mem_bytes: 1213682,
                 disk_read_entries: 1,
                 memory_read_entries: 5,
