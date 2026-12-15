@@ -85,6 +85,7 @@ impl Drop for VmInstantiationTimer {
 /// WASM module. Any other lookups on any tables other than import functions
 /// will fail.
 pub struct Vm {
+    pub(crate) remainder: std::cell::Cell<Remainder>,
     pub(crate) contract_id: ContractId,
     #[allow(dead_code)]
     pub(crate) module: Arc<ParsedModule>,
@@ -92,6 +93,10 @@ pub struct Vm {
     wasmi_instance: wasmi::Instance,
     pub(crate) wasmi_memory: Option<wasmi::Memory>,
 }
+
+// Single invocation only. Never share across frames or transactions.
+type Remainder = Option<(crate::num::U256, crate::num::U256, crate::num::U256)>;
+const _: () = assert!(std::mem::size_of::<Remainder>() <= 112);
 
 impl std::hash::Hash for Vm {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
@@ -208,7 +213,9 @@ impl Vm {
         // Here we do _not_ supply the store with any fuel. Fuel is supplied
         // right before the VM is being run, i.e., before crossing the host->VM
         // boundary.
+        host.charge_budget(ContractCostType::MemAlloc, Some(112))?;
         Ok(Rc::new(Self {
+            remainder: Default::default(),
             contract_id,
             module: parsed_module,
             wasmi_store: RefCell::new(wasmi_store),
