@@ -15,10 +15,12 @@ pub(crate) trait FuelRefillable {
 
     fn reset_fuel(&mut self) -> Result<(), HostError>;
 
+    #[inline(always)]
     fn is_clean(&self) -> Result<bool, HostError> {
         Ok(self.fuel_consumed()? == 0 && self.fuel_total()? == 0)
     }
 
+    #[inline(always)]
     fn add_fuel_to_vm(&mut self, host: &Host) -> Result<(), HostError> {
         if !self.is_clean()? {
             return Err(host.err(
@@ -32,6 +34,7 @@ pub(crate) trait FuelRefillable {
         self.add_fuel(fuel)
     }
 
+    #[inline(always)]
     fn return_fuel_to_host(&mut self, host: &Host) -> Result<(), HostError> {
         let fuel = self.fuel_consumed()?;
         host.as_budget()
@@ -43,23 +46,27 @@ pub(crate) trait FuelRefillable {
 macro_rules! impl_refillable_for_store {
     ($store: ty) => {
         impl<'a> FuelRefillable for $store {
+            #[inline(always)]
             fn fuel_consumed(&self) -> Result<u64, HostError> {
                 self.fuel_consumed().ok_or_else(|| {
                     HostError::from(wasmi::Error::Store(FuelError::FuelMeteringDisabled))
                 })
             }
 
+            #[inline(always)]
             fn fuel_total(&self) -> Result<u64, HostError> {
                 self.fuel_total().ok_or_else(|| {
                     HostError::from(wasmi::Error::Store(FuelError::FuelMeteringDisabled))
                 })
             }
 
+            #[inline(always)]
             fn add_fuel(&mut self, fuel: u64) -> Result<(), HostError> {
                 self.add_fuel(fuel)
                     .map_err(|fe| HostError::from(wasmi::Error::Store(fe)))
             }
 
+            #[inline(always)]
             fn reset_fuel(&mut self) -> Result<(), HostError> {
                 self.reset_fuel()
                     .map_err(|fe| HostError::from(wasmi::Error::Store(fe)))

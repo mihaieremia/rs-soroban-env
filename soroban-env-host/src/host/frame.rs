@@ -326,6 +326,7 @@ impl Host {
     //
     // Notes on metering: aquiring the current frame is cheap and not charged.
     // Metering happens in the passed-in closure where actual work is being done.
+    #[inline(always)]
     pub(super) fn with_current_context_mut<F, U>(&self, f: F) -> Result<U, HostError>
     where
         F: FnOnce(&mut Context) -> Result<U, HostError>,
@@ -373,6 +374,7 @@ impl Host {
         }
     }
 
+    #[inline(always)]
     pub(crate) fn with_current_frame_relative_object_table<F, U>(
         &self,
         f: F,
