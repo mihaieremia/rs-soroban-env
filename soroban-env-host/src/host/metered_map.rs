@@ -124,8 +124,13 @@ where
             map,
             ctx: Default::default(),
         };
-        m.charge_scan(ctx)?;
-        for w in m.map.as_slice().windows(2) {
+        m.check_order(&m.map, ctx)?;
+        Ok(m)
+    }
+
+    fn check_order(&self, entries: &[(K, V)], ctx: &Ctx) -> Result<(), HostError> {
+        self.charge_access(entries.len(), ctx)?;
+        for w in entries.windows(2) {
             let [a, b] = w else {
                 return Err((ScErrorType::Object, ScErrorCode::InternalError).into());
             };
@@ -134,7 +139,7 @@ where
                 _ => return Err((ScErrorType::Object, ScErrorCode::InvalidInput).into()),
             }
         }
-        Ok(m)
+        Ok(())
     }
 
     // This doesn't take ExactSizeIterator since that is not implemented for Chain
@@ -195,33 +200,28 @@ where
 
     pub fn insert(&self, key: K, value: V, ctx: &Ctx) -> Result<Self, HostError> {
         self.charge_access(1, ctx)?;
-        match self.find(&key, ctx)? {
-            Ok(replace_pos) => {
-                // [0,1,2] replace_pos == 1
-                // take(1) + new + skip(2)
-                // [0] + new + [2]
-                if replace_pos == usize::MAX - 1 {
-                    return Err(MAP_OOB.into());
-                }
-                let init = self.map.iter().take(replace_pos).cloned();
-                let fini = self.map.iter().skip(replace_pos.saturating_add(1)).cloned();
-                let iter = init.chain([(key, value)]).chain(fini);
-                Self::from_exact_iter(iter, ctx)
-            }
-            Err(insert_pos) => {
-                // [0,1,2] insert_pos == 1
-                // take(1) + new + skip(1)
-                // [0] new [1, 2]
-                if self.len() == u32::MAX as usize {
-                    return Err(MAP_OOB.into());
-                } else {
-                    let init = self.map.iter().take(insert_pos).cloned();
-                    let fini = self.map.iter().skip(insert_pos).cloned();
-                    let iter = init.chain([(key, value)]).chain(fini);
-                    Self::from_exact_iter(iter, ctx)
-                }
-            }
-        }
+        let (pos, skip) = match self.find(&key, ctx)? {
+            Ok(pos) => (pos, 1),
+            Err(_) if self.len() == u32::MAX as usize => return Err(MAP_OOB.into()),
+            Err(pos) => (pos, 0),
+        };
+        let map: Vec<_> = self
+            .map
+            .iter()
+            .take(pos)
+            .cloned()
+            .chain([(key, value)])
+            .chain(self.map.iter().skip(pos.saturating_add(skip)).cloned())
+            .collect();
+        map.charge_deep_clone(ctx.as_budget())?;
+
+        // Only the two pairs touching this key can differ from the ordered input.
+        let range = pos.saturating_sub(1)..map.len().min(pos.saturating_add(2));
+        self.check_order(map.get(range).ok_or(MAP_OOB)?, ctx)?;
+        Ok(Self {
+            map,
+            ctx: Default::default(),
+        })
     }
 
     pub fn get<Q>(&self, key: &Q, ctx: &Ctx) -> Result<Option<&V>, HostError>
