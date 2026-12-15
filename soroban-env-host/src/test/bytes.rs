@@ -1,8 +1,6 @@
 use crate::Symbol;
 use crate::{
     budget::AsBudget,
-    host::declared_size::DeclaredSizeForMetering,
-    host_object::HostObject,
     testutils::wasm,
     xdr::{
         AccountId, ClaimableBalanceId, ContractCostType, ContractId, Hash, MuxedEd25519Account,
@@ -572,8 +570,7 @@ fn mem_inputs_charged<T>(host: &Host, f: impl FnOnce() -> T) -> Result<(T, u64, 
 fn bytes_copy_from_slice_resizes_and_overwrites() -> Result<(), HostError> {
     let host = Host::default();
     let obj = host.bytes_new_from_slice(&[1, 2, 3, 4])?;
-    // Every copy allocates a new host object, plus the bytes it holds.
-    let object_alloc = <HostObject as DeclaredSizeForMetering>::DECLARED_SIZE;
+    // The first object prepaid the page. These copies only allocate the payload.
     let bytes_to_vec = |obj: BytesObject| -> Result<Vec<u8>, HostError> {
         let len: u32 = host.bytes_len(obj)?.into();
         let mut buf = vec![0; len as usize];
@@ -587,20 +584,11 @@ fn bytes_copy_from_slice_resizes_and_overwrites() -> Result<(), HostError> {
     };
 
     // Overwrite inside the object: no growth.
-    assert_eq!(
-        copy_from_slice(1, &[9, 9])?,
-        (vec![1, 9, 9, 4], object_alloc + 4)
-    );
+    assert_eq!(copy_from_slice(1, &[9, 9])?, (vec![1, 9, 9, 4], 4));
     // Write across the end: the object grows by two bytes.
-    assert_eq!(
-        copy_from_slice(3, &[7, 8, 9])?,
-        (vec![1, 2, 3, 7, 8, 9], object_alloc + 6)
-    );
+    assert_eq!(copy_from_slice(3, &[7, 8, 9])?, (vec![1, 2, 3, 7, 8, 9], 6));
     // Write past the end: the gap is zero-filled.
-    assert_eq!(
-        copy_from_slice(6, &[5])?,
-        (vec![1, 2, 3, 4, 0, 0, 5], object_alloc + 7)
-    );
+    assert_eq!(copy_from_slice(6, &[5])?, (vec![1, 2, 3, 4, 0, 0, 5], 7));
     // A position and length that overflow u32 are rejected.
     assert!(HostError::result_matches_err(
         host.bytes_copy_from_slice(obj, u32::MAX.into(), &[1]),

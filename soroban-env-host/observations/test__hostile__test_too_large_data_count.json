@@ -1,8 +1,8 @@
 {
   "   0 begin": "cpu:14285, mem:0, mem_peak:0, prngs:-/9b4a753, objs:-/-, vm:-/-, evt:-, store:-/-, foot:-, stk:-, auth:-/-",
   "   1 call bytes_new_from_slice(1499067)": "cpu:47",
-  "   2 ret bytes_new_from_slice -> Ok(Bytes(obj#1))": "cpu:375776, mem:1499163, mem_peak:1499163, objs:-/1@db28ab57",
+  "   2 ret bytes_new_from_slice -> Ok(Bytes(obj#1))": "cpu:376767, mem:1503235, mem_peak:1503235, objs:-/1@db28ab57",
   "   3 call upload_wasm(Bytes(obj#1))": "",
-  "   4 ret upload_wasm -> Err(Error(WasmVm, InvalidAction))": "cpu:618659653, mem:60552359, mem_peak:60552359",
-  "   5 end": "cpu:618659653, mem:60552359, mem_peak:60552359, prngs:-/9b4a753, objs:-/1@db28ab57, vm:-/-, evt:-, store:-/-, foot:-, stk:-, auth:-/-"
+  "   4 ret upload_wasm -> Err(Error(WasmVm, InvalidAction))": "cpu:618660644, mem:60556431, mem_peak:60556431",
+  "   5 end": "cpu:618660644, mem:60556431, mem_peak:60556431, prngs:-/9b4a753, objs:-/1@db28ab57, vm:-/-, evt:-, store:-/-, foot:-, stk:-, auth:-/-"
 }
