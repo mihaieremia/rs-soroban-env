@@ -371,6 +371,63 @@ pub fn index_to_handle(host: &Host, index: usize, relative: bool) -> Result<u32,
     Err(host.err_arith_overflow())
 }
 
+// Bill fixed-size pages before allocation.
+// Charging must depend only on logical length, never on allocator capacity.
+#[derive(Clone)]
+pub(crate) struct ObjectPages<T, Shadow = ()> {
+    shadow_count: Shadow,
+    pages: Vec<Vec<T>>,
+}
+
+// Frame traces hash the logical sequence, independent of page boundaries.
+impl std::hash::Hash for ObjectPages<Object> {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.len().hash(state);
+        for obj in self.iter() {
+            obj.hash(state);
+        }
+    }
+}
+
+impl<T, S: Default> Default for ObjectPages<T, S> {
+    fn default() -> Self {
+        Self {
+            shadow_count: S::default(),
+            pages: Vec::new(),
+        }
+    }
+}
+
+impl<T: crate::host::declared_size::DeclaredSizeForMetering, S> ObjectPages<T, S> {
+    const PAGE: usize = 64;
+    pub(crate) fn len(&self) -> usize {
+        self.pages
+            .last()
+            .map_or(0, |p| (self.pages.len() - 1) * Self::PAGE + p.len())
+    }
+    fn get(&self, index: usize) -> Option<&T> {
+        self.pages.get(index / Self::PAGE)?.get(index % Self::PAGE)
+    }
+    pub(crate) fn iter(&self) -> impl Iterator<Item = &T> {
+        self.pages.iter().flatten()
+    }
+    fn push(&mut self, value: T, host: &Host, logical_index: usize) -> Result<(), HostError> {
+        metered_clone::charge_shallow_copy::<T>(1, host)?;
+        if logical_index.is_multiple_of(Self::PAGE) {
+            metered_clone::charge_heap_alloc::<Vec<T>>(1, host)?;
+            metered_clone::charge_heap_alloc::<T>(Self::PAGE as u64, host)?;
+        }
+        if let Some(page) = self.pages.last_mut().filter(|p| p.len() < Self::PAGE) {
+            page.push(value);
+        } else {
+            let mut page = Vec::with_capacity(Self::PAGE);
+            page.push(value);
+            self.pages.push(page);
+        }
+        Ok(())
+    }
+}
+
 impl Host {
     pub(crate) fn relative_to_absolute(&self, val: Val) -> Result<Val, HostError> {
         if let Ok(obj) = Object::try_from(val) {
@@ -440,10 +497,9 @@ impl Host {
                 ))
             } else {
                 // Push a new entry into the relative-objects vector.
-                metered_clone::charge_heap_alloc::<Object>(1, self)?;
                 let index = self.with_current_frame_relative_object_table(|table| {
                     let index = table.len();
-                    table.push(obj);
+                    table.push(obj, self, index)?;
                     Ok(index)
                 })?;
                 let handle = index_to_handle(self, index, true)?;
@@ -463,10 +519,18 @@ impl Host {
         let _span = tracy_span!("add host object");
         let index = self.try_borrow_objects()?.len();
         let handle = index_to_handle(self, index, false)?;
-        // charge for the new host object, which is just the amortized cost of a
-        // single `HostObject` allocation
-        metered_clone::charge_heap_alloc::<HostObject>(1, self)?;
-        self.try_borrow_objects_mut()?.push(HOT::inject(hot, self)?);
+        let obj = HOT::inject(hot, self)?;
+        // Diagnostics may create objects while a recoverable error is
+        // being reported. Bill the two logical sequences independently.
+        // ceil(n/P) + ceil(m/P) always covers ceil((n+m)/P) physical pages.
+        let mut objects = self.try_borrow_objects_mut()?;
+        let shadow = objects.shadow_count;
+        if self.budget_ref().is_in_shadow_mode()? {
+            objects.push(obj, self, shadow)?;
+            objects.shadow_count += 1;
+        } else {
+            objects.push(obj, self, index - shadow)?;
+        }
         Ok(HOT::new_from_handle(handle))
     }
 
@@ -538,5 +602,42 @@ impl Host {
             )),
             Some(hot) => f(hot),
         })
+    }
+}
+
+#[cfg(test)]
+mod page_tests {
+    use super::*;
+    #[test]
+    fn diagnostic_allocations_do_not_shift_page_charges() -> Result<(), HostError> {
+        let control = Host::default();
+        let debug = Host::default();
+        for i in 0..195u64 {
+            if matches!(i, 0 | 15 | 63 | 127 | 130) {
+                debug.budget_ref().with_shadow_mode(|| {
+                    for j in 0..21u64 {
+                        debug.add_host_object(j)?;
+                    }
+                    Ok(())
+                });
+            }
+            for host in [&control, &debug] {
+                let obj = host.add_host_object(i)?;
+                host.visit_obj(obj, |n: &u64| {
+                    assert_eq!(*n, i);
+                    Ok(())
+                })?;
+            }
+            assert_eq!(
+                control.budget_ref().get_cpu_insns_consumed()?,
+                debug.budget_ref().get_cpu_insns_consumed()?
+            );
+            assert_eq!(
+                control.budget_ref().get_mem_bytes_consumed()?,
+                debug.budget_ref().get_mem_bytes_consumed()?
+            );
+        }
+        assert_eq!(debug.try_borrow_objects()?.shadow_count, 105);
+        Ok(())
     }
 }

@@ -147,7 +147,7 @@ pub(crate) enum Frame {
         fn_name: Symbol,
         args: Vec<Val>,
         instance: ScContractInstance,
-        relative_objects: Vec<Object>,
+        relative_objects: crate::host_object::ObjectPages<Object>,
     },
     HostFunction(HostFunctionType),
     StellarAssetContract(ContractId, Symbol, Vec<Val>, ScContractInstance),
@@ -378,7 +378,7 @@ impl Host {
         f: F,
     ) -> Result<U, HostError>
     where
-        F: FnOnce(&mut Vec<Object>) -> Result<U, HostError>,
+        F: FnOnce(&mut crate::host_object::ObjectPages<Object>) -> Result<U, HostError>,
     {
         self.with_current_context_mut(|ctx| {
             if let Frame::ContractVM {
@@ -964,7 +964,7 @@ impl Host {
         let caller_mark = self.current_frame_linear_mem_charged()?;
         let vm = self.instantiate_vm(contract_id, wasm_hash)?;
         let vm_linear_mem = self.reclaim_frame_linear_mem_since(caller_mark)?;
-        let relative_objects = Vec::new();
+        let relative_objects = Default::default();
         self.with_frame_and_initial_mem_charge(
             vm_linear_mem,
             Frame::ContractVM {
