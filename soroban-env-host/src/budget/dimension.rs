@@ -186,24 +186,32 @@ impl BudgetDimension {
         ty: ContractCostType,
         iterations: u64,
         input: Option<u64>,
-        _is_cpu: IsCpu,
+        is_cpu: IsCpu,
         is_shadow: IsShadowMode,
     ) -> Result<u64, HostError> {
         let cm = self.get_cost_model(ty)?;
         let amount = cm.evaluate(iterations, input)?;
 
         #[cfg(all(not(target_family = "wasm"), feature = "tracy"))]
-        if _is_cpu.0 {
+        if is_cpu.0 {
             let _span = tracy_span!("charge");
             _span.emit_text(ty.name());
             _span.emit_value(amount);
         }
 
+        if !is_cpu.0 && amount == 0 {
+            return Ok(0);
+        }
         if is_shadow.0 {
             self.shadow_net_count = self.shadow_net_count.saturating_add(amount);
         } else {
             self.net_count = self.net_count.saturating_add(amount);
-            self.peak_count = self.peak_count.max(self.net_count);
+            // Only memory is refundable, so CPU usage is monotonic.
+            self.peak_count = if is_cpu.0 {
+                self.net_count
+            } else {
+                self.peak_count.max(self.net_count)
+            };
         }
 
         Ok(amount)

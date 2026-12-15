@@ -287,7 +287,7 @@ impl BudgetImpl {
             IsCpu(false),
             IsShadowMode(self.is_in_shadow_mode),
         )?;
-        if !self.is_in_shadow_mode {
+        if mem_charged != 0 && !self.is_in_shadow_mode {
             tracker.mem = tracker.mem.saturating_add(mem_charged);
         }
         self.mem_bytes
