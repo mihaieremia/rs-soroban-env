@@ -1282,3 +1282,39 @@ fn test_i256_checked_pow() -> Result<(), HostError> {
 
     Ok(())
 }
+
+#[test]
+fn u256_remainder_requires_both_operands_in_the_same_vm() -> Result<(), HostError> {
+    use crate::{xdr::ContractCostType, Symbol};
+    use soroban_synth_wasm::{Arity, ModEmitter};
+    let mut f = ModEmitter::default_with_test_protocol().func(Arity(4), 0);
+    f.u256_div(f.args[0].0, f.args[1].0);
+    f.drop();
+    f.u256_rem_euclid(f.args[2].0, f.args[3].0);
+    let wasm = f.finish_and_export("test").finish();
+    let h = Host::test_host_with_recording_footprint();
+    let id = h.register_test_contract_wasm(&wasm);
+    let divs = || {
+        h.budget_ref()
+            .get_tracker(ContractCostType::Int256Div)
+            .unwrap()
+            .iterations
+    };
+    for x in [U256::new(103), U256::MAX] {
+        let y = U256::new(7);
+        for (a, b, expected) in [(x, y, 1), (x - 1, y, 2), (x, y + 1, 2)] {
+            let vals: [Val; 4] = [
+                x.try_into_val(&h)?,
+                y.try_into_val(&h)?,
+                a.try_into_val(&h)?,
+                b.try_into_val(&h)?,
+            ];
+            let args = h.vec_new_from_slice(&vals)?;
+            let before = divs();
+            let result = h.call(id, Symbol::try_from_small_str("test")?, args)?;
+            assert_eq!(U256::try_from_val(&h, &result)?, a % b);
+            assert_eq!(divs() - before, expected);
+        }
+    }
+    Ok(())
+}
