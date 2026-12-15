@@ -1251,7 +1251,8 @@ mod cap_54_55_56 {
                 .map
                 .remove::<Rc<LedgerKey>>(&wasm_key, &budget)?
                 .unwrap()
-                .0;
+                .0
+                .into();
             Ok(())
         })?;
 
@@ -1290,7 +1291,7 @@ mod cap_54_55_56 {
         let wasm_key = host.contract_code_ledger_key(&wasm_hash)?;
         host.with_mut_storage(|storage| {
             let budget = host.budget_cloned();
-            storage.map = storage.map.insert(wasm_key, None, &budget)?;
+            storage.insert_entry(wasm_key, None, &budget)?;
             Ok(())
         })?;
 
@@ -1346,7 +1347,8 @@ mod cap_54_55_56 {
                 .map
                 .remove::<Rc<LedgerKey>>(&wasm_key, &budget)?
                 .unwrap()
-                .0;
+                .0
+                .into();
             Ok(())
         })?;
 
@@ -1388,7 +1390,7 @@ mod cap_54_55_56 {
                 AccessType::ReadWrite,
                 host.as_budget(),
             )?;
-            storage.map = storage.map.insert(wasm_code_key, None, host.as_budget())?;
+            storage.insert_entry(wasm_code_key, None, host.as_budget())?;
             Ok(())
         })?;
 
@@ -1835,8 +1837,8 @@ mod cap_58_constructor {
                     DetailedInvocationResources {
                         invocation: CreateContractEntryPoint,
                         resources: SubInvocationResources {
-                            instructions: 885209,
-                            mem_bytes: 3477276,
+                            instructions: 886196,
+                            mem_bytes: 3476452,
                             disk_read_entries: 0,
                             memory_read_entries: 6,
                             write_entries: 3,
@@ -1861,8 +1863,8 @@ mod cap_58_constructor {
                                     ),
                                 ),
                                 resources: SubInvocationResources {
-                                    instructions: 620149,
-                                    mem_bytes: 2342219,
+                                    instructions: 621244,
+                                    mem_bytes: 2341643,
                                     disk_read_entries: 0,
                                     memory_read_entries: 4,
                                     write_entries: 2,
@@ -1887,8 +1889,8 @@ mod cap_58_constructor {
                                             ),
                                         ),
                                         resources: SubInvocationResources {
-                                            instructions: 343521,
-                                            mem_bytes: 1211474,
+                                            instructions: 342976,
+                                            mem_bytes: 1211186,
                                             disk_read_entries: 0,
                                             memory_read_entries: 2,
                                             write_entries: 0,
@@ -1993,8 +1995,8 @@ mod cap_58_constructor {
                             ),
                         ),
                         resources: SubInvocationResources {
-                            instructions: 2395098,
-                            mem_bytes: 4785508,
+                            instructions: 2395264,
+                            mem_bytes: 4784028,
                             disk_read_entries: 0,
                             memory_read_entries: 8,
                             write_entries: 3,
@@ -2019,8 +2021,8 @@ mod cap_58_constructor {
                                     ),
                                 ),
                                 resources: SubInvocationResources {
-                                    instructions: 910752,
-                                    mem_bytes: 2390878,
+                                    instructions: 911779,
+                                    mem_bytes: 2390030,
                                     disk_read_entries: 0,
                                     memory_read_entries: 4,
                                     write_entries: 2,
@@ -2045,8 +2047,8 @@ mod cap_58_constructor {
                                             ),
                                         ),
                                         resources: SubInvocationResources {
-                                            instructions: 344955,
-                                            mem_bytes: 1211734,
+                                            instructions: 344376,
+                                            mem_bytes: 1211310,
                                             disk_read_entries: 0,
                                             memory_read_entries: 2,
                                             write_entries: 0,
@@ -2074,7 +2076,7 @@ mod cap_58_constructor {
                                     ),
                                 ),
                                 resources: SubInvocationResources {
-                                    instructions: 545254,
+                                    instructions: 544641,
                                     mem_bytes: 0,
                                     disk_read_entries: 0,
                                     memory_read_entries: 0,

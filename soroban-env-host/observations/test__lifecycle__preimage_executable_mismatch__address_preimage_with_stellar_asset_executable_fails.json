@@ -1,8 +1,8 @@
 {
   "   0 begin": "cpu:14285, mem:0, mem_peak:0, prngs:-/9b4a753, objs:-/-, vm:-/-, evt:-, store:-/-, foot:-, stk:-, auth:-/-",
-  "   1 push CreateContractV2:()": "cpu:15988, mem:600, mem_peak:600, stk:1@acf02641",
-  "   2 call obj_cmp(Address(obj#3), Address(obj#1))": "cpu:19134, mem:1000, mem_peak:1000, objs:-/2@a5850dfb, auth:1@6407dc81/-",
-  "   3 ret obj_cmp -> Ok(0)": "cpu:19424",
+  "   1 push CreateContractV2:()": "cpu:15511, mem:584, mem_peak:584, stk:1@acf02641",
+  "   2 call obj_cmp(Address(obj#3), Address(obj#1))": "cpu:18657, mem:984, mem_peak:984, objs:-/2@a5850dfb, auth:1@6407dc81/-",
+  "   3 ret obj_cmp -> Ok(0)": "cpu:18947",
   "   4 pop CreateContractV2: -> Err(Error(Value, InvalidInput))": " auth:-/1@9f3e308f",
-  "   5 end": "cpu:19424, mem:1000, mem_peak:1000, prngs:-/9b4a753, objs:-/2@a5850dfb, vm:-/-, evt:-, store:-/-, foot:-, stk:-, auth:-/-"
+  "   5 end": "cpu:18947, mem:984, mem_peak:984, prngs:-/9b4a753, objs:-/2@a5850dfb, vm:-/-, evt:-, store:-/-, foot:-, stk:-, auth:-/-"
 }

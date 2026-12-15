@@ -3814,8 +3814,8 @@ fn test_custom_account_auth() {
                 ),
             ),
             resources: SubInvocationResources {
-                instructions: 1144595,
-                mem_bytes: 1213682,
+                instructions: 1144612,
+                mem_bytes: 1212290,
                 disk_read_entries: 1,
                 memory_read_entries: 5,
                 write_entries: 2,
@@ -3840,8 +3840,8 @@ fn test_custom_account_auth() {
                         ),
                     ),
                     resources: SubInvocationResources {
-                        instructions: 1040934,
-                        mem_bytes: 1201189,
+                        instructions: 1040287,
+                        mem_bytes: 1200493,
                         disk_read_entries: 0,
                         memory_read_entries: 3,
                         write_entries: 0,

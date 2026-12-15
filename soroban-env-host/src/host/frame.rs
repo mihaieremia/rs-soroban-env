@@ -43,7 +43,7 @@ const RESERVED_CONTRACT_FN_PREFIX: &str = "__";
 // Notes on metering: `RollbackPoint` are metered under Frame operations
 // #[derive(Clone)]
 pub(super) struct RollbackPoint {
-    storage: StorageMap,
+    storage: Rc<StorageMap>,
     events: usize,
     auth: AuthorizationManagerSnapshot,
 }

@@ -437,7 +437,8 @@ impl Host {
                 map.iter().map(|(k, v)| (k.clone(), v.clone())),
                 self.budget_ref(),
             )
-            .unwrap();
+            .unwrap()
+            .into();
             storage.mode = crate::storage::FootprintMode::Enforcing;
             Ok(())
         })

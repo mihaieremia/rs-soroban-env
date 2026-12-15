@@ -545,13 +545,13 @@ fn excessive_logging() -> Result<(), HostError> {
         let actual = format!("{}", host.as_budget());
         expect![[r#"
             =================================================================
-            Cpu limit: 2000000; used: 211132
-            Mem limit: 500000; used: 168057
+            Cpu limit: 2000000; used: 210621
+            Mem limit: 500000; used: 167905
             =================================================================
             CostType                           cpu_insns      mem_bytes      
             WasmInsnExec                       300            0              
-            MemAlloc                           15758          67312          
-            MemCpy                             1939           0              
+            MemAlloc                           15307          67160          
+            MemCpy                             1879           0              
             MemCmp                             284            0              
             DispatchHostFunction               295            0              
             VisitObject                        240            0              

@@ -1100,7 +1100,7 @@ impl Host {
                 }
                 None => None,
             };
-            storage.map = storage.map.insert(key, val, self.as_budget())?;
+            storage.insert_entry(key, val, self.as_budget())?;
             Ok(())
         })
     }
