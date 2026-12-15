@@ -161,6 +161,7 @@ impl BudgetDimension {
         self.net_count = self.net_count.saturating_sub(amount);
     }
 
+    #[inline(always)]
     pub(crate) fn check_budget_limit(&self, is_shadow: IsShadowMode) -> Result<(), HostError> {
         let over_limit = if is_shadow.0 {
             self.shadow_net_count > self.shadow_limit
@@ -181,6 +182,7 @@ impl BudgetDimension {
     /// is `None`, the input is ignored and the model is treated as a constant
     /// model, and amount charged is iterations * const_term.
     /// Returns the amount charged.
+    #[inline(always)]
     pub(crate) fn charge(
         &mut self,
         ty: ContractCostType,

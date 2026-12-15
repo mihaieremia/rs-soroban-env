@@ -649,6 +649,7 @@ impl Host {
         self.0.budget.clone()
     }
 
+    #[inline(always)]
     pub fn charge_budget(&self, ty: ContractCostType, input: Option<u64>) -> Result<(), HostError> {
         self.0.budget.charge(ty, input)
     }
