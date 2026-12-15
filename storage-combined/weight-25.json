@@ -1,0 +1,3600 @@
+{
+  "budget": "===============================================================================================================================================================================\nCpu limit: 400000000; used: 305956782\nMem limit: 41943040; used: 26423066\n===============================================================================================================================================================================\nCostType                           iterations     input          cpu_insns      mem_bytes      const_term_cpu      lin_term_cpu        const_term_mem      lin_term_mem        \nWasmInsnExec                       21951171       None           87804684       0              4                   0                   0                   0                   \nMemAlloc                           31577          Some(63166024) 21596896       63671256       434                 16                  16                  128                 \nMemCpy                             184124         Some(14283202) 9512433        0              42                  16                  0                   0                   \nMemCmp                             199901         Some(5802870)  9496820        0              44                  16                  0                   0                   \nDispatchHostFunction               129414         None           38177130       0              295                 0                   0                   0                   \nVisitObject                        169296         None           10157760       0              60                  0                   0                   0                   \nValSer                             20090          Some(129968)   4452006        5251684        221                 26                  242                 384                 \nValDeser                           119            Some(131420)   4525046        394260         331                 4369                0                   384                 \nComputeSha256Hash                  125            Some(10596)    1034986        0              3636                7013                0                   0                   \nComputeEd25519PubKey               0              None           0              0              44420               0                   0                   0                   \nVerifyEd25519Sig                   0              Some(0)        0              0              706689              4229                0                   0                   \nVmInstantiation                    0              Some(0)        0              0              417482              45712               132773              4903                \nVmCachedInstantiation              0              Some(0)        0              0              41142               634                 69472               1217                \nInvokeVmFunction                   51             None           99195          714            1945                0                   14                  0                   \nComputeKeccak256Hash               0              Some(0)        0              0              6481                5943                0                   0                   \nDecodeEcdsaCurve256Sig             0              None           0              0              711                 0                   0                   0                   \nRecoverEcdsaSecp256k1Key           0              None           0              0              2314804             0                   181                 0                   \nInt256AddSub                       7250           None           30276000       717750         4176                0                   99                  0                   \nInt256Mul                          1815           None           10474365       179685         5771                0                   99                  0                   \nInt256Div                          4250           None           19890000       420750         4680                0                   99                  0                   \nInt256Pow                          0              None           0              0              10293               0                   99                  0                   \nInt256Shift                        11855          None           24895500       1173645        2100                0                   99                  0                   \nChaCha20DrawBytes                  0              Some(0)        0              0              1059                502                 0                   0                   \nParseWasmInstructions              0              Some(0)        0              0              73077               25410               17564               6457                \nParseWasmFunctions                 0              Some(0)        0              0              0                   540752              0                   47464               \nParseWasmGlobals                   0              Some(0)        0              0              0                   176363              0                   13420               \nParseWasmTableEntries              0              Some(0)        0              0              0                   29989               0                   6285                \nParseWasmTypes                     0              Some(0)        0              0              0                   1061449             0                   64670               \nParseWasmDataSegments              0              Some(0)        0              0              0                   237336              0                   29074               \nParseWasmElemSegments              0              Some(0)        0              0              0                   328476              0                   48095               \nParseWasmImports                   0              Some(0)        0              0              0                   701845              0                   103229              \nParseWasmExports                   0              Some(0)        0              0              0                   429383              0                   36394               \nParseWasmDataSegmentBytes          0              Some(0)        0              0              0                   28                  0                   257                 \nInstantiateWasmInstructions        51             None           2194530        3605904        43030               0                   70704               0                   \nInstantiateWasmFunctions           51             Some(16989)    1002852        1939514        0                   7556                0                   14613               \nInstantiateWasmGlobals             51             Some(200)      16701          10650          0                   10711               0                   6833                \nInstantiateWasmTableEntries        51             Some(28)       721            224            0                   3300                0                   1025                \nInstantiateWasmTypes               51             None           0              0              0                   0                   0                   0                   \nInstantiateWasmDataSegments        51             Some(1371)     246729         1388455        0                   23038               0                   129632              \nInstantiateWasmElemSegments        51             Some(3)        993            318            0                   42488               0                   13665               \nInstantiateWasmImports             51             Some(3078)     19934197       2347851        0                   828974              0                   97637               \nInstantiateWasmExports             51             Some(4343)     10080484       311309         0                   297100              0                   9176                \nInstantiateWasmDataSegmentBytes    51             Some(793464)   86754          781049         0                   14                  0                   126                 \nSec1DecodePointUncompressed        0              None           0              0              1882                0                   0                   0                   \nVerifyEcdsaSecp256r1Sig            0              None           0              0              3000906             0                   0                   0                   \nBls12381EncodeFp                   0              None           0              0              661                 0                   0                   0                   \nBls12381DecodeFp                   0              None           0              0              985                 0                   0                   0                   \nBls12381G1CheckPointOnCurve        0              None           0              0              1934                0                   0                   0                   \nBls12381G1CheckPointInSubgroup     0              None           0              0              730510              0                   0                   0                   \nBls12381G2CheckPointOnCurve        0              None           0              0              5921                0                   0                   0                   \nBls12381G2CheckPointInSubgroup     0              None           0              0              1057822             0                   0                   0                   \nBls12381G1ProjectiveToAffine       0              None           0              0              92642               0                   0                   0                   \nBls12381G2ProjectiveToAffine       0              None           0              0              100742              0                   0                   0                   \nBls12381G1Add                      0              None           0              0              7689                0                   0                   0                   \nBls12381G1Mul                      0              None           0              0              3110211             0                   0                   0                   \nBls12381G1Msm                      0              Some(0)        0              0              2347584             94135478            109494              266603              \nBls12381MapFpToG1                  0              None           0              0              1020885             0                   2776                0                   \nBls12381HashToG1                   0              Some(0)        0              0              2638451             6803                5896                0                   \nBls12381G2Add                      0              None           0              0              25207               0                   0                   0                   \nBls12381G2Mul                      0              None           0              0              9836091             0                   0                   0                   \nBls12381G2Msm                      0              Some(0)        0              0              7663880             298580871           219654              266603              \nBls12381MapFp2ToG2                 0              None           0              0              1856539             0                   1672                0                   \nBls12381HashToG2                   0              Some(0)        0              0              6315452             7232                3960                0                   \nBls12381Pairing                    0              Some(0)        0              0              10558948            632860943           2204                9340474             \nBls12381FrFromU256                 0              None           0              0              1994                0                   0                   0                   \nBls12381FrToU256                   0              None           0              0              1155                0                   248                 0                   \nBls12381FrAddSub                   0              None           0              0              74                  0                   0                   0                   \nBls12381FrMul                      0              None           0              0              332                 0                   0                   0                   \nBls12381FrPow                      0              Some(0)        0              0              691                 74558               0                   128                 \nBls12381FrInv                      0              None           0              0              35421               0                   0                   0                   \nBn254EncodeFp                      0              None           0              0              344                 0                   0                   0                   \nBn254DecodeFp                      0              None           0              0              476                 0                   0                   0                   \nBn254G1CheckPointOnCurve           0              None           0              0              904                 0                   0                   0                   \nBn254G2CheckPointOnCurve           0              None           0              0              2811                0                   0                   0                   \nBn254G2CheckPointInSubgroup        0              None           0              0              1706052             0                   0                   0                   \nBn254G1ProjectiveToAffine          0              None           0              0              34237               0                   0                   0                   \nBn254G1Add                         0              None           0              0              3623                0                   0                   0                   \nBn254G1Mul                         0              None           0              0              1467330             0                   0                   0                   \nBn254Pairing                       0              Some(0)        0              0              5263916             392472814           1821                6232546             \nBn254FrFromU256                    0              None           0              0              2052                0                   0                   0                   \nBn254FrToU256                      0              None           0              0              1133                0                   312                 0                   \nBn254FrAddSub                      0              None           0              0              74                  0                   0                   0                   \nBn254FrMul                         0              None           0              0              332                 0                   0                   0                   \nBn254FrPow                         0              Some(0)        0              0              755                 68930               0                   0                   \nBn254FrInv                         0              None           0              0              33151               0                   0                   0                   \nBn254G1Msm                         0              Some(0)        0              0              1185193             41568084            73061               229779              \nMlDsa44DecodeVerifyingKey          0              None           0              0              849110              0                   24656               0                   \nMlDsa65DecodeVerifyingKey          0              None           0              0              1505271             0                   43088               0                   \nMlDsa87DecodeVerifyingKey          0              None           0              0              2625760             0                   73808               0                   \nMlDsa44DecodeSignature             0              None           0              0              37888               0                   4104                0                   \nMlDsa65DecodeSignature             0              None           0              0              47691               0                   5128                0                   \nMlDsa87DecodeSignature             0              None           0              0              66346               0                   7176                0                   \nVerifyMlDsa44Sig                   0              Some(0)        0              0              685165              6103                0                   0                   \nVerifyMlDsa65Sig                   0              Some(0)        0              0              983619              6103                0                   0                   \nVerifyMlDsa87Sig                   0              Some(0)        0              0              1437210             6102                0                   0                   \n===============================================================================================================================================================================\nInternal details (diagnostics info, does not affect fees) \nTotal # times meter was called: 889841\nShadow cpu limit: 400000000; used: 2582499\nShadow mem limit: 41943040; used: 689965\n===============================================================================================================================================================================\n\n",
+  "calls": [
+    {
+      "boundary": 0,
+      "contract": "CCVENFSVCBYDHVOACFZXMNNYVOZ3LKXPZYU5LUI4N7KTXOKRVYD7F3TR",
+      "exclusive": 3593670,
+      "frame": "VM:b8ec4f8d:sym#17",
+      "function": "execute_strategy",
+      "id": 0,
+      "inclusive": 298201184,
+      "parent": null,
+      "self_cpu": {
+        "DispatchHostFunction": 396185,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 285326,
+        "MemCmp": 70368,
+        "MemCpy": 205313,
+        "ValDeser": 47297,
+        "VisitObject": 363900,
+        "WasmInsnExec": 2223336
+      }
+    },
+    {
+      "boundary": 33941,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 61571,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 1,
+      "inclusive": 61571,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19721,
+        "MemCmp": 8370,
+        "MemCpy": 7371,
+        "ValDeser": 24554,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16705,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 101015,
+      "frame": "SAC:cb9a565d:transfer",
+      "function": "transfer",
+      "id": 2,
+      "inclusive": 101015,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 43651,
+        "MemCmp": 19090,
+        "MemCpy": 22409,
+        "ValDeser": 4290,
+        "VisitObject": 11280
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 3,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 813005,
+      "contract": "CCR2CH4GQVCZHG7CHFVMNANCK45CU5DVKXZIIITDZQAU3CEJZ7RQH2MQ",
+      "exclusive": 854501,
+      "frame": "VM:3710b3:token0",
+      "function": "token0",
+      "id": 4,
+      "inclusive": 854501,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2655,
+        "InstantiateWasmDataSegmentBytes": 3839,
+        "InstantiateWasmDataSegments": 3959,
+        "InstantiateWasmExports": 141586,
+        "InstantiateWasmFunctions": 14639,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 401534,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 162151,
+        "MemCmp": 4509,
+        "MemCpy": 9809,
+        "ValDeser": 53987,
+        "VisitObject": 4560,
+        "WasmInsnExec": 5964
+      }
+    },
+    {
+      "boundary": 758352,
+      "contract": "CCR2CH4GQVCZHG7CHFVMNANCK45CU5DVKXZIIITDZQAU3CEJZ7RQH2MQ",
+      "exclusive": 801231,
+      "frame": "VM:3710b3:token1",
+      "function": "token1",
+      "id": 5,
+      "inclusive": 801231,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2655,
+        "InstantiateWasmDataSegmentBytes": 3839,
+        "InstantiateWasmDataSegments": 3959,
+        "InstantiateWasmExports": 141586,
+        "InstantiateWasmFunctions": 14639,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 401534,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 163064,
+        "MemCmp": 4415,
+        "MemCpy": 9707,
+        "VisitObject": 4560,
+        "WasmInsnExec": 5964
+      }
+    },
+    {
+      "boundary": 758588,
+      "contract": "CCR2CH4GQVCZHG7CHFVMNANCK45CU5DVKXZIIITDZQAU3CEJZ7RQH2MQ",
+      "exclusive": 6254360,
+      "frame": "VM:3710b3:sym#443",
+      "function": "quote_exact_output",
+      "id": 6,
+      "inclusive": 6758151,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 994740,
+        "InstantiateWasmDataSegmentBytes": 3839,
+        "InstantiateWasmDataSegments": 3959,
+        "InstantiateWasmExports": 141586,
+        "InstantiateWasmFunctions": 14639,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 401534,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 116928,
+        "Int256Div": 37440,
+        "Int256Mul": 871421,
+        "Int256Shift": 474600,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 642201,
+        "MemCmp": 46365,
+        "MemCpy": 233151,
+        "ValDeser": 4836,
+        "VisitObject": 208320,
+        "WasmInsnExec": 2013492
+      }
+    },
+    {
+      "boundary": 454728,
+      "contract": "CD3KRKGDRVWPXVB3VXLUMQKMX6XZ6Q2H334IVZD4XXNAMKSRVQL5GLYF",
+      "exclusive": 503791,
+      "frame": "VM:9f94c577:sym#1625",
+      "function": "get_protocol_fee_1",
+      "id": 7,
+      "inclusive": 503791,
+      "parent": 6,
+      "self_cpu": {
+        "DispatchHostFunction": 2360,
+        "InstantiateWasmDataSegmentBytes": 1274,
+        "InstantiateWasmDataSegments": 4859,
+        "InstantiateWasmExports": 67311,
+        "InstantiateWasmFunctions": 4191,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 155432,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 161114,
+        "MemCmp": 4406,
+        "MemCpy": 8323,
+        "ValDeser": 28456,
+        "VisitObject": 8820,
+        "WasmInsnExec": 11936
+      }
+    },
+    {
+      "boundary": 898659,
+      "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+      "exclusive": 1017149,
+      "frame": "VM:ba2e2579:sym#3671",
+      "function": "get_tokens",
+      "id": 8,
+      "inclusive": 1017149,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 187666,
+        "MemCmp": 9381,
+        "MemCpy": 21210,
+        "ValDeser": 95629,
+        "VisitObject": 21960,
+        "WasmInsnExec": 23688
+      }
+    },
+    {
+      "boundary": 802378,
+      "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+      "exclusive": 1363676,
+      "frame": "VM:ba2e2579:sym#3883",
+      "function": "estimate_swap_strict_receive",
+      "id": 9,
+      "inclusive": 1472828,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 25960,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 289399,
+        "MemCmp": 41952,
+        "MemCpy": 63588,
+        "VisitObject": 67320,
+        "WasmInsnExec": 220792
+      }
+    },
+    {
+      "boundary": 22608,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 47718,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 10,
+      "inclusive": 47718,
+      "parent": 9,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 16574,
+        "MemCmp": 6642,
+        "MemCpy": 6176,
+        "ValDeser": 16771,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 33804,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 61434,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 11,
+      "inclusive": 61434,
+      "parent": 9,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19721,
+        "MemCmp": 8370,
+        "MemCpy": 7371,
+        "ValDeser": 24417,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 1029424,
+      "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+      "exclusive": 1213889,
+      "frame": "VM:ea1bcc8e:sym#4173",
+      "function": "get_tokens",
+      "id": 12,
+      "inclusive": 1213889,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 198207,
+        "MemCmp": 9351,
+        "MemCpy": 25404,
+        "ValDeser": 120615,
+        "VisitObject": 27600,
+        "WasmInsnExec": 69072
+      }
+    },
+    {
+      "boundary": 908157,
+      "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+      "exclusive": 11920028,
+      "frame": "VM:ea1bcc8e:sym#4435",
+      "function": "estimate_swap_strict_receive",
+      "id": 13,
+      "inclusive": 11920028,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 1925760,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 1737216,
+        "Int256Div": 1099800,
+        "Int256Mul": 421283,
+        "Int256Shift": 1407000,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 316025,
+        "MemCmp": 355571,
+        "MemCpy": 216339,
+        "ValDeser": 148308,
+        "VisitObject": 347580,
+        "WasmInsnExec": 3184456
+      }
+    },
+    {
+      "boundary": 885525,
+      "contract": "CCKGQSQG5JLZBMYMB4HT6M4H7FUC3NK5C75MIHN6627LRAY5B2SYL2AD",
+      "exclusive": 992304,
+      "frame": "VM:ba2e2579:sym#7589",
+      "function": "get_tokens",
+      "id": 14,
+      "inclusive": 992304,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 181467,
+        "MemCmp": 7607,
+        "MemCpy": 19092,
+        "ValDeser": 82795,
+        "VisitObject": 20040,
+        "WasmInsnExec": 23688
+      }
+    },
+    {
+      "boundary": 802078,
+      "contract": "CCKGQSQG5JLZBMYMB4HT6M4H7FUC3NK5C75MIHN6627LRAY5B2SYL2AD",
+      "exclusive": 1333610,
+      "frame": "VM:ba2e2579:sym#7773",
+      "function": "estimate_swap_strict_receive",
+      "id": 15,
+      "inclusive": 1433183,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 25960,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 274594,
+        "MemCmp": 32356,
+        "MemCpy": 59363,
+        "VisitObject": 65880,
+        "WasmInsnExec": 220792
+      }
+    },
+    {
+      "boundary": 33916,
+      "contract": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+      "exclusive": 57766,
+      "frame": "SAC:17e24753:balance",
+      "function": "balance",
+      "id": 16,
+      "inclusive": 57766,
+      "parent": 15,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19722,
+        "MemCmp": 5478,
+        "MemCpy": 6184,
+        "ValDeser": 24827,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 41807,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 17,
+      "inclusive": 41807,
+      "parent": 15,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19251,
+        "MemCmp": 6548,
+        "MemCpy": 6477,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 890777,
+      "contract": "CCZC4HGM2BW7TIIS4KBDQEZX67DFZLOL6TZXGUGD6SJZS6IJ5JUAEZZR",
+      "exclusive": 1002733,
+      "frame": "VM:ba2e2579:sym#8035",
+      "function": "get_tokens",
+      "id": 18,
+      "inclusive": 1002733,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 184604,
+        "MemCmp": 8611,
+        "MemCpy": 19848,
+        "ValDeser": 87847,
+        "VisitObject": 20520,
+        "WasmInsnExec": 23688
+      }
+    },
+    {
+      "boundary": 802278,
+      "contract": "CCZC4HGM2BW7TIIS4KBDQEZX67DFZLOL6TZXGUGD6SJZS6IJ5JUAEZZR",
+      "exclusive": 1343715,
+      "frame": "VM:ba2e2579:sym#8229",
+      "function": "estimate_swap_strict_receive",
+      "id": 19,
+      "inclusive": 1446656,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 25960,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 279982,
+        "MemCmp": 38482,
+        "MemCpy": 60894,
+        "VisitObject": 65340,
+        "WasmInsnExec": 218392
+      }
+    },
+    {
+      "boundary": 33504,
+      "contract": "CBH4M45TQBLDPXOK6L7VYKMEJWFITBOL64BN3WDAIIDT4LNUTWTTOCKF",
+      "exclusive": 58614,
+      "frame": "SAC:4fc673b3:balance",
+      "function": "balance",
+      "id": 20,
+      "inclusive": 58614,
+      "parent": 19,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19721,
+        "MemCmp": 6342,
+        "MemCpy": 6579,
+        "ValDeser": 24417,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 44327,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 21,
+      "inclusive": 44327,
+      "parent": 19,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19251,
+        "MemCmp": 8276,
+        "MemCpy": 7269,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 423063,
+      "contract": "CC7CDFY2VGDODJ7WPO3JIK2MXLOAXL4LRQCC43UJDBAIJ4SVFO3HNPOC",
+      "exclusive": 446441,
+      "frame": "VM:18051456:sym#8503",
+      "function": "get_reserves",
+      "id": 22,
+      "inclusive": 446441,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2065,
+        "InstantiateWasmDataSegmentBytes": 1013,
+        "InstantiateWasmDataSegments": 1079,
+        "InstantiateWasmElemSegments": 331,
+        "InstantiateWasmExports": 60348,
+        "InstantiateWasmFunctions": 6729,
+        "InstantiateWasmGlobals": 251,
+        "InstantiateWasmImports": 142479,
+        "InstantiateWasmInstructions": 43030,
+        "InstantiateWasmTableEntries": 309,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 151429,
+        "MemCmp": 2842,
+        "MemCpy": 5121,
+        "ValDeser": 17670,
+        "VisitObject": 600,
+        "WasmInsnExec": 9200
+      }
+    },
+    {
+      "boundary": 1027512,
+      "contract": "CA4HTZNY2RBZWEQE5GBMNREZMFRPAZSVJ6OGPC7T3VM7NHRJYFAVID2S",
+      "exclusive": 1210205,
+      "frame": "VM:ea1bcc8e:sym#8535",
+      "function": "get_tokens",
+      "id": 23,
+      "inclusive": 1210205,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 197332,
+        "MemCmp": 9261,
+        "MemCpy": 25077,
+        "ValDeser": 118703,
+        "VisitObject": 27120,
+        "WasmInsnExec": 69072
+      }
+    },
+    {
+      "boundary": 908157,
+      "contract": "CA4HTZNY2RBZWEQE5GBMNREZMFRPAZSVJ6OGPC7T3VM7NHRJYFAVID2S",
+      "exclusive": 8638604,
+      "frame": "VM:ea1bcc8e:sym#8793",
+      "function": "estimate_swap_strict_receive",
+      "id": 24,
+      "inclusive": 8638604,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 1251095,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 1190160,
+        "Int256Div": 833040,
+        "Int256Mul": 369344,
+        "Int256Shift": 968100,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 288405,
+        "MemCmp": 240206,
+        "MemCpy": 168292,
+        "ValDeser": 143472,
+        "VisitObject": 247680,
+        "WasmInsnExec": 2178120
+      }
+    },
+    {
+      "boundary": 1015561,
+      "contract": "CCC466Y3A5332PRE7NQOKOLJXDHF5CNS2M5MT7I7YIPNKLUO4YETIE3B",
+      "exclusive": 1190652,
+      "frame": "VM:ea1bcc8e:sym#11225",
+      "function": "get_tokens",
+      "id": 25,
+      "inclusive": 1190652,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 192949,
+        "MemCmp": 9901,
+        "MemCpy": 23338,
+        "ValDeser": 106552,
+        "VisitObject": 25200,
+        "WasmInsnExec": 69072
+      }
+    },
+    {
+      "boundary": 908357,
+      "contract": "CCC466Y3A5332PRE7NQOKOLJXDHF5CNS2M5MT7I7YIPNKLUO4YETIE3B",
+      "exclusive": 6990057,
+      "frame": "VM:ea1bcc8e:sym#11463",
+      "function": "estimate_swap_strict_receive",
+      "id": 26,
+      "inclusive": 6990057,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 813610,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 701568,
+        "Int256Div": 613080,
+        "Int256Mul": 386657,
+        "Int256Shift": 638400,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 292092,
+        "MemCmp": 172754,
+        "MemCpy": 145622,
+        "ValDeser": 220044,
+        "VisitObject": 190740,
+        "WasmInsnExec": 2054800
+      }
+    },
+    {
+      "boundary": 885825,
+      "contract": "CARBT6Z25NNE7PD24BFXXXMSRYZUGFA5RHI23PMSIXBUVJZQLS56HJLP",
+      "exclusive": 993804,
+      "frame": "VM:ba2e2579:sym#13231",
+      "function": "get_tokens",
+      "id": 27,
+      "inclusive": 993804,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 181467,
+        "MemCmp": 9107,
+        "MemCpy": 19092,
+        "ValDeser": 82795,
+        "VisitObject": 20040,
+        "WasmInsnExec": 23688
+      }
+    },
+    {
+      "boundary": 802378,
+      "contract": "CARBT6Z25NNE7PD24BFXXXMSRYZUGFA5RHI23PMSIXBUVJZQLS56HJLP",
+      "exclusive": 1340810,
+      "frame": "VM:ba2e2579:sym#13415",
+      "function": "estimate_swap_strict_receive",
+      "id": 28,
+      "inclusive": 1425384,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 25960,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 274594,
+        "MemCmp": 41956,
+        "MemCpy": 59363,
+        "VisitObject": 65880,
+        "WasmInsnExec": 218392
+      }
+    },
+    {
+      "boundary": 16397,
+      "contract": "CBH4M45TQBLDPXOK6L7VYKMEJWFITBOL64BN3WDAIIDT4LNUTWTTOCKF",
+      "exclusive": 41507,
+      "frame": "SAC:4fc673b3:balance",
+      "function": "balance",
+      "id": 29,
+      "inclusive": 41507,
+      "parent": 28,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19251,
+        "MemCmp": 6248,
+        "MemCpy": 6477,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 43067,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 30,
+      "inclusive": 43067,
+      "parent": 28,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19251,
+        "MemCmp": 7412,
+        "MemCpy": 6873,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 1003036,
+      "contract": "CBNPFXQT7BMMAZSCAP4Z3VWBXMSFRDRUFABPABPIKPGHGN7IHV3J2MD3",
+      "exclusive": 1163427,
+      "frame": "VM:ea1bcc8e:sym#13677",
+      "function": "get_tokens",
+      "id": 31,
+      "inclusive": 1163427,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 186384,
+        "MemCmp": 8418,
+        "MemCpy": 20906,
+        "ValDeser": 94127,
+        "VisitObject": 20880,
+        "WasmInsnExec": 69072
+      }
+    },
+    {
+      "boundary": 908257,
+      "contract": "CBNPFXQT7BMMAZSCAP4Z3VWBXMSFRDRUFABPABPIKPGHGN7IHV3J2MD3",
+      "exclusive": 16917731,
+      "frame": "VM:ea1bcc8e:sym#13885",
+      "function": "estimate_swap_strict_receive",
+      "id": 32,
+      "inclusive": 16917731,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2705740,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 2330208,
+        "Int256Div": 1530360,
+        "Int256Mul": 617497,
+        "Int256Shift": 1908900,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 408988,
+        "MemCmp": 507733,
+        "MemCpy": 324951,
+        "ValDeser": 435252,
+        "VisitObject": 464220,
+        "WasmInsnExec": 4923192
+      }
+    },
+    {
+      "boundary": 885725,
+      "contract": "CAC3AUH3A3ZCABCOPDCXVJXSIL57WHAPGUPTKAOMSNFLAVE7CPPGNGZB",
+      "exclusive": 994687,
+      "frame": "VM:ba2e2579:sym#18153",
+      "function": "get_tokens",
+      "id": 33,
+      "inclusive": 994687,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 182850,
+        "MemCmp": 8607,
+        "MemCpy": 19092,
+        "ValDeser": 82795,
+        "VisitObject": 20040,
+        "WasmInsnExec": 23688
+      }
+    },
+    {
+      "boundary": 802278,
+      "contract": "CAC3AUH3A3ZCABCOPDCXVJXSIL57WHAPGUPTKAOMSNFLAVE7CPPGNGZB",
+      "exclusive": 1338577,
+      "frame": "VM:ba2e2579:sym#18337",
+      "function": "estimate_swap_strict_receive",
+      "id": 34,
+      "inclusive": 1421284,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 25960,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 273211,
+        "MemCmp": 38706,
+        "MemCpy": 59363,
+        "VisitObject": 65880,
+        "WasmInsnExec": 220792
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 40900,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 35,
+      "inclusive": 40900,
+      "parent": 34,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17487,
+        "MemCmp": 7412,
+        "MemCpy": 6470,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 41807,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 36,
+      "inclusive": 41807,
+      "parent": 34,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19251,
+        "MemCmp": 6548,
+        "MemCpy": 6477,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 890677,
+      "contract": "CAF63CNDJBATL376WDN5KUNN32JQKNYC26SQ62OLXYMAWBYE23P6M5WT",
+      "exclusive": 1000850,
+      "frame": "VM:ba2e2579:sym#18599",
+      "function": "get_tokens",
+      "id": 37,
+      "inclusive": 1000850,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 183221,
+        "MemCmp": 8111,
+        "MemCpy": 19848,
+        "ValDeser": 87847,
+        "VisitObject": 20520,
+        "WasmInsnExec": 23688
+      }
+    },
+    {
+      "boundary": 802178,
+      "contract": "CAF63CNDJBATL376WDN5KUNN32JQKNYC26SQ62OLXYMAWBYE23P6M5WT",
+      "exclusive": 1339845,
+      "frame": "VM:ba2e2579:sym#18793",
+      "function": "estimate_swap_strict_receive",
+      "id": 38,
+      "inclusive": 1384172,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 25665,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 279547,
+        "MemCmp": 35282,
+        "MemCpy": 60626,
+        "VisitObject": 65280,
+        "WasmInsnExec": 218780
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 44327,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 39,
+      "inclusive": 44327,
+      "parent": 38,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19251,
+        "MemCmp": 8276,
+        "MemCpy": 7269,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 1025264,
+      "contract": "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+      "exclusive": 1204727,
+      "frame": "VM:ea1bcc8e:sym#19053",
+      "function": "get_tokens",
+      "id": 40,
+      "inclusive": 1204727,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 196456,
+        "MemCmp": 7995,
+        "MemCpy": 24749,
+        "ValDeser": 116655,
+        "VisitObject": 26160,
+        "WasmInsnExec": 69072
+      }
+    },
+    {
+      "boundary": 907957,
+      "contract": "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+      "exclusive": 7029348,
+      "frame": "VM:ea1bcc8e:sym#19307",
+      "function": "estimate_swap_strict_receive",
+      "id": 41,
+      "inclusive": 7029348,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 829835,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 709920,
+        "Int256Div": 552240,
+        "Int256Mul": 305863,
+        "Int256Shift": 638400,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 295161,
+        "MemCmp": 169162,
+        "MemCpy": 147917,
+        "ValDeser": 220044,
+        "VisitObject": 187560,
+        "WasmInsnExec": 2212556
+      }
+    },
+    {
+      "boundary": 1025364,
+      "contract": "CD74JDJIRBMCKPI5LV5C4A7L4NIPCLJ3VOVYILFFXF3TSTALPOLY7CHC",
+      "exclusive": 1205227,
+      "frame": "VM:ea1bcc8e:sym#21039",
+      "function": "get_tokens",
+      "id": 42,
+      "inclusive": 1205227,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 196456,
+        "MemCmp": 8495,
+        "MemCpy": 24749,
+        "ValDeser": 116655,
+        "VisitObject": 26160,
+        "WasmInsnExec": 69072
+      }
+    },
+    {
+      "boundary": 908057,
+      "contract": "CD74JDJIRBMCKPI5LV5C4A7L4NIPCLJ3VOVYILFFXF3TSTALPOLY7CHC",
+      "exclusive": 25049180,
+      "frame": "VM:ea1bcc8e:sym#21293",
+      "function": "estimate_swap_strict_receive",
+      "id": 43,
+      "inclusive": 25049180,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 4378980,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 3942144,
+        "Int256Div": 2686320,
+        "Int256Mul": 1119574,
+        "Int256Shift": 3238200,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 395677,
+        "MemCmp": 766930,
+        "MemCpy": 424089,
+        "ValDeser": 143472,
+        "VisitObject": 715260,
+        "WasmInsnExec": 6477844
+      }
+    },
+    {
+      "boundary": 1025564,
+      "contract": "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ",
+      "exclusive": 1206227,
+      "frame": "VM:ea1bcc8e:sym#28023",
+      "function": "get_tokens",
+      "id": 44,
+      "inclusive": 1206227,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2950,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 196456,
+        "MemCmp": 9495,
+        "MemCpy": 24749,
+        "ValDeser": 116655,
+        "VisitObject": 26160,
+        "WasmInsnExec": 69072
+      }
+    },
+    {
+      "boundary": 908257,
+      "contract": "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ",
+      "exclusive": 24581676,
+      "frame": "VM:ea1bcc8e:sym#28277",
+      "function": "estimate_swap_strict_receive",
+      "id": 45,
+      "inclusive": 24581676,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 4349775,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 3879504,
+        "Int256Div": 2452320,
+        "Int256Mul": 831024,
+        "Int256Shift": 3093300,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 422468,
+        "MemCmp": 772166,
+        "MemCpy": 420473,
+        "ValDeser": 220044,
+        "VisitObject": 708000,
+        "WasmInsnExec": 6671912
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 46,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 43067,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 47,
+      "inclusive": 43067,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19251,
+        "MemCmp": 7412,
+        "MemCpy": 6873,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 909322,
+      "contract": "CBV6LZABOAJRXHLIEKILTWBPC2AXLYVR4CGGPKZQ3PWJ5QFTPIWSWGWQ",
+      "exclusive": 30799632,
+      "frame": "VM:ea1bcc8e:sym#34717",
+      "function": "swap_strict_receive",
+      "id": 48,
+      "inclusive": 31060939,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 4812925,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 4067424,
+        "Int256Div": 2513160,
+        "Int256Mul": 906047,
+        "Int256Shift": 3122700,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 998792,
+        "MemCmp": 992181,
+        "MemCpy": 785269,
+        "ValDeser": 69120,
+        "VisitObject": 1111680,
+        "WasmInsnExec": 10659644
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 127182,
+      "frame": "SAC:cb9a565d:transfer",
+      "function": "transfer",
+      "id": 49,
+      "inclusive": 127182,
+      "parent": 48,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 55746,
+        "MemCmp": 24597,
+        "MemCpy": 27708,
+        "ValDeser": 7976,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 134125,
+      "frame": "SAC:adefce59:transfer",
+      "function": "transfer",
+      "id": 50,
+      "inclusive": 134125,
+      "parent": 48,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 57129,
+        "MemCmp": 29005,
+        "MemCpy": 29820,
+        "ValDeser": 7976,
+        "VisitObject": 9900
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 51,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 33265,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 52,
+      "inclusive": 33265,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 53,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 33841,
+      "contract": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "exclusive": 59174,
+      "frame": "SAC:28852f68:balance",
+      "function": "balance",
+      "id": 54,
+      "inclusive": 59174,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 21104,
+        "MemCmp": 5778,
+        "MemCpy": 6183,
+        "ValDeser": 24554,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 909122,
+      "contract": "CD74JDJIRBMCKPI5LV5C4A7L4NIPCLJ3VOVYILFFXF3TSTALPOLY7CHC",
+      "exclusive": 31656258,
+      "frame": "VM:ea1bcc8e:sym#42775",
+      "function": "swap_strict_receive",
+      "id": 55,
+      "inclusive": 31910648,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 4903785,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 4138416,
+        "Int256Div": 2747160,
+        "Int256Mul": 1194597,
+        "Int256Shift": 3267600,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 1015725,
+        "MemCmp": 960938,
+        "MemCpy": 814308,
+        "ValDeser": 106667,
+        "VisitObject": 1137840,
+        "WasmInsnExec": 10608532
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 131765,
+      "frame": "SAC:cb9a565d:transfer",
+      "function": "transfer",
+      "id": 56,
+      "inclusive": 131765,
+      "parent": 55,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 57129,
+        "MemCmp": 26807,
+        "MemCpy": 28698,
+        "ValDeser": 7976,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 17663,
+      "contract": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "exclusive": 122625,
+      "frame": "SAC:28852f68:transfer",
+      "function": "transfer",
+      "id": 57,
+      "inclusive": 122625,
+      "parent": 55,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 57129,
+        "MemCmp": 21795,
+        "MemCpy": 25530,
+        "ValDeser": 7976,
+        "VisitObject": 9900
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 58,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16597,
+      "contract": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "exclusive": 30745,
+      "frame": "SAC:28852f68:balance",
+      "function": "balance",
+      "id": 59,
+      "inclusive": 30745,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 5496,
+        "MemCpy": 5805,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 60,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 33804,
+      "contract": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+      "exclusive": 60474,
+      "frame": "SAC:e6a7d9eb:balance",
+      "function": "balance",
+      "id": 61,
+      "inclusive": 60474,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19721,
+        "MemCmp": 7806,
+        "MemCpy": 6975,
+        "ValDeser": 24417,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 909022,
+      "contract": "CCPN4NNSQKL3LLPTSPTFKYKXR3FBL37AULE6PTZH3QD24MPHXQCN5O3U",
+      "exclusive": 10752702,
+      "frame": "VM:ea1bcc8e:sym#51331",
+      "function": "swap_strict_receive",
+      "id": 62,
+      "inclusive": 11015449,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 1107135,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 801792,
+        "Int256Div": 580320,
+        "Int256Mul": 340489,
+        "Int256Shift": 653100,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 730967,
+        "MemCmp": 276196,
+        "MemCpy": 387298,
+        "ValDeser": 61339,
+        "VisitObject": 406140,
+        "WasmInsnExec": 4647236
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 133902,
+      "frame": "SAC:cb9a565d:transfer",
+      "function": "transfer",
+      "id": 63,
+      "inclusive": 133902,
+      "parent": 62,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 55746,
+        "MemCmp": 29205,
+        "MemCpy": 29820,
+        "ValDeser": 7976,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+      "exclusive": 128845,
+      "frame": "SAC:e6a7d9eb:transfer",
+      "function": "transfer",
+      "id": 64,
+      "inclusive": 128845,
+      "parent": 62,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 57129,
+        "MemCmp": 25903,
+        "MemCpy": 27642,
+        "ValDeser": 7976,
+        "VisitObject": 9900
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 65,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+      "exclusive": 33565,
+      "frame": "SAC:e6a7d9eb:balance",
+      "function": "balance",
+      "id": 66,
+      "inclusive": 33565,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7524,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 67,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16597,
+      "contract": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "exclusive": 32128,
+      "frame": "SAC:28852f68:balance",
+      "function": "balance",
+      "id": 68,
+      "inclusive": 32128,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19272,
+        "MemCmp": 5496,
+        "MemCpy": 5805,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 803243,
+      "contract": "CAF63CNDJBATL376WDN5KUNN32JQKNYC26SQ62OLXYMAWBYE23P6M5WT",
+      "exclusive": 1527174,
+      "frame": "VM:ba2e2579:sym#54169",
+      "function": "swap_strict_receive",
+      "id": 69,
+      "inclusive": 1777842,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 37465,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 12528,
+        "Int256Mul": 51939,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 290843,
+        "MemCmp": 45169,
+        "MemCpy": 72481,
+        "VisitObject": 80760,
+        "WasmInsnExec": 281324
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 128843,
+      "frame": "SAC:cb9a565d:transfer",
+      "function": "transfer",
+      "id": 70,
+      "inclusive": 128843,
+      "parent": 69,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 55767,
+        "MemCmp": 31321,
+        "MemCpy": 30600,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 17663,
+      "contract": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "exclusive": 121825,
+      "frame": "SAC:28852f68:transfer",
+      "function": "transfer",
+      "id": 71,
+      "inclusive": 121825,
+      "parent": 69,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 57129,
+        "MemCmp": 20995,
+        "MemCpy": 25530,
+        "ValDeser": 7976,
+        "VisitObject": 9900
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 72,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16597,
+      "contract": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "exclusive": 30745,
+      "frame": "SAC:28852f68:balance",
+      "function": "balance",
+      "id": 73,
+      "inclusive": 30745,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 5496,
+        "MemCpy": 5805,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 35908,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 74,
+      "inclusive": 35908,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19272,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 36697,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 75,
+      "inclusive": 36697,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 16104,
+        "MemCmp": 5384,
+        "MemCpy": 5678,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 803343,
+      "contract": "CAC3AUH3A3ZCABCOPDCXVJXSIL57WHAPGUPTKAOMSNFLAVE7CPPGNGZB",
+      "exclusive": 1518066,
+      "frame": "VM:ba2e2579:sym#54691",
+      "function": "swap_strict_receive",
+      "id": 76,
+      "inclusive": 1743036,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 37465,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 12528,
+        "Int256Mul": 51939,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 285437,
+        "MemCmp": 48667,
+        "MemCpy": 69901,
+        "VisitObject": 76140,
+        "WasmInsnExec": 281324
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 121963,
+      "frame": "SAC:cb9a565d:transfer",
+      "function": "transfer",
+      "id": 77,
+      "inclusive": 121963,
+      "parent": 76,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 55767,
+        "MemCmp": 26619,
+        "MemCpy": 28422,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 14213,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 103007,
+      "frame": "SAC:25b4fcd8:transfer",
+      "function": "transfer",
+      "id": 78,
+      "inclusive": 103007,
+      "parent": 76,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 50425,
+        "MemCmp": 20368,
+        "MemCpy": 24299,
+        "VisitObject": 7620
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 79,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 80,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 81,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 82,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 909322,
+      "contract": "CBNPFXQT7BMMAZSCAP4Z3VWBXMSFRDRUFABPABPIKPGHGN7IHV3J2MD3",
+      "exclusive": 23453949,
+      "frame": "VM:ea1bcc8e:sym#55175",
+      "function": "swap_strict_receive",
+      "id": 83,
+      "inclusive": 23705563,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 3316685,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 2426256,
+        "Int256Div": 1567800,
+        "Int256Mul": 663665,
+        "Int256Shift": 1927800,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 1230135,
+        "MemCmp": 707986,
+        "MemCpy": 779647,
+        "ValDeser": 172237,
+        "VisitObject": 795120,
+        "WasmInsnExec": 9105928
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 138645,
+      "frame": "SAC:cb9a565d:transfer",
+      "function": "transfer",
+      "id": 84,
+      "inclusive": 138645,
+      "parent": 83,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 57129,
+        "MemCmp": 31509,
+        "MemCpy": 30876,
+        "ValDeser": 7976,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 14213,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 112969,
+      "frame": "SAC:25b4fcd8:transfer",
+      "function": "transfer",
+      "id": 85,
+      "inclusive": 112969,
+      "parent": 83,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 51787,
+        "MemCmp": 20650,
+        "MemCpy": 24641,
+        "ValDeser": 7976,
+        "VisitObject": 7620
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 86,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 87,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 88,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16397,
+      "contract": "CBH4M45TQBLDPXOK6L7VYKMEJWFITBOL64BN3WDAIIDT4LNUTWTTOCKF",
+      "exclusive": 40247,
+      "frame": "SAC:4fc673b3:balance",
+      "function": "balance",
+      "id": 89,
+      "inclusive": 40247,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19251,
+        "MemCmp": 5384,
+        "MemCpy": 6081,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 803443,
+      "contract": "CARBT6Z25NNE7PD24BFXXXMSRYZUGFA5RHI23PMSIXBUVJZQLS56HJLP",
+      "exclusive": 1522482,
+      "frame": "VM:ba2e2579:sym#61555",
+      "function": "swap_strict_receive",
+      "id": 90,
+      "inclusive": 1759605,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 37465,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 12528,
+        "Int256Mul": 51939,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 288203,
+        "MemCmp": 52717,
+        "MemCpy": 69901,
+        "VisitObject": 76140,
+        "WasmInsnExec": 278924
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 125483,
+      "frame": "SAC:cb9a565d:transfer",
+      "function": "transfer",
+      "id": 91,
+      "inclusive": 125483,
+      "parent": 90,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 55767,
+        "MemCmp": 29017,
+        "MemCpy": 29544,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 17463,
+      "contract": "CBH4M45TQBLDPXOK6L7VYKMEJWFITBOL64BN3WDAIIDT4LNUTWTTOCKF",
+      "exclusive": 111640,
+      "frame": "SAC:4fc673b3:transfer",
+      "function": "transfer",
+      "id": 92,
+      "inclusive": 111640,
+      "parent": 90,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 54384,
+        "MemCmp": 21807,
+        "MemCpy": 25254,
+        "VisitObject": 9900
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 93,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16397,
+      "contract": "CBH4M45TQBLDPXOK6L7VYKMEJWFITBOL64BN3WDAIIDT4LNUTWTTOCKF",
+      "exclusive": 30445,
+      "frame": "SAC:4fc673b3:balance",
+      "function": "balance",
+      "id": 94,
+      "inclusive": 30445,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 5196,
+        "MemCpy": 5805,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 34525,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 95,
+      "inclusive": 34525,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16399,
+      "contract": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+      "exclusive": 45792,
+      "frame": "SAC:17e24753:balance",
+      "function": "balance",
+      "id": 96,
+      "inclusive": 45792,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 21185,
+        "MemCmp": 7024,
+        "MemCpy": 8052,
+        "ValDeser": 7976,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 909422,
+      "contract": "CCC466Y3A5332PRE7NQOKOLJXDHF5CNS2M5MT7I7YIPNKLUO4YETIE3B",
+      "exclusive": 10336690,
+      "frame": "VM:ea1bcc8e:sym#62055",
+      "function": "swap_strict_receive",
+      "id": 97,
+      "inclusive": 10601034,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 1055215,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 755856,
+        "Int256Div": 636480,
+        "Int256Mul": 415512,
+        "Int256Shift": 651000,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 703340,
+        "MemCmp": 301028,
+        "MemCpy": 368448,
+        "ValDeser": 50553,
+        "VisitObject": 375060,
+        "WasmInsnExec": 4263508
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 138645,
+      "frame": "SAC:cb9a565d:transfer",
+      "function": "transfer",
+      "id": 98,
+      "inclusive": 138645,
+      "parent": 97,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 57129,
+        "MemCmp": 31509,
+        "MemCpy": 30876,
+        "ValDeser": 7976,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 17465,
+      "contract": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+      "exclusive": 125699,
+      "frame": "SAC:17e24753:transfer",
+      "function": "transfer",
+      "id": 99,
+      "inclusive": 125699,
+      "parent": 97,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 56183,
+        "MemCmp": 24205,
+        "MemCpy": 26660,
+        "ValDeser": 7976,
+        "VisitObject": 10380
+      }
+    },
+    {
+      "boundary": 18080,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 35908,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 100,
+      "inclusive": 35908,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19272,
+        "MemCmp": 8088,
+        "MemCpy": 6993,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16399,
+      "contract": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+      "exclusive": 31707,
+      "frame": "SAC:17e24753:balance",
+      "function": "balance",
+      "id": 101,
+      "inclusive": 31707,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17890,
+        "MemCmp": 6060,
+        "MemCpy": 6202,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16597,
+      "contract": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "exclusive": 30745,
+      "frame": "SAC:28852f68:balance",
+      "function": "balance",
+      "id": 102,
+      "inclusive": 30745,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 5496,
+        "MemCpy": 5805,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 103,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 909222,
+      "contract": "CA4HTZNY2RBZWEQE5GBMNREZMFRPAZSVJ6OGPC7T3VM7NHRJYFAVID2S",
+      "exclusive": 12059484,
+      "frame": "VM:ea1bcc8e:sym#64839",
+      "function": "swap_strict_receive",
+      "id": 104,
+      "inclusive": 12300935,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 1530165,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 1236096,
+        "Int256Div": 851760,
+        "Int256Mul": 392428,
+        "Int256Shift": 978600,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 742980,
+        "MemCmp": 338586,
+        "MemCpy": 399888,
+        "ValDeser": 80999,
+        "VisitObject": 426600,
+        "WasmInsnExec": 4320692
+      }
+    },
+    {
+      "boundary": 17663,
+      "contract": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "exclusive": 125122,
+      "frame": "SAC:28852f68:transfer",
+      "function": "transfer",
+      "id": 105,
+      "inclusive": 125122,
+      "parent": 104,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 55746,
+        "MemCmp": 23593,
+        "MemCpy": 26652,
+        "ValDeser": 7976,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 14213,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 116329,
+      "frame": "SAC:25b4fcd8:transfer",
+      "function": "transfer",
+      "id": 106,
+      "inclusive": 116329,
+      "parent": 104,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 51787,
+        "MemCmp": 22954,
+        "MemCpy": 25697,
+        "ValDeser": 7976,
+        "VisitObject": 7620
+      }
+    },
+    {
+      "boundary": 16597,
+      "contract": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "exclusive": 30745,
+      "frame": "SAC:28852f68:balance",
+      "function": "balance",
+      "id": 107,
+      "inclusive": 30745,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 5496,
+        "MemCpy": 5805,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 108,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+      "exclusive": 33565,
+      "frame": "SAC:e6a7d9eb:balance",
+      "function": "balance",
+      "id": 109,
+      "inclusive": 33565,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7524,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 34648,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 110,
+      "inclusive": 34648,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19272,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16705,
+      "contract": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+      "exclusive": 121444,
+      "frame": "SAC:e6a7d9eb:transfer",
+      "function": "transfer",
+      "id": 111,
+      "inclusive": 121444,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 54871,
+        "MemCmp": 21999,
+        "MemCpy": 26403,
+        "ValDeser": 7976,
+        "VisitObject": 9900
+      }
+    },
+    {
+      "boundary": 404516,
+      "contract": "CC7CDFY2VGDODJ7WPO3JIK2MXLOAXL4LRQCC43UJDBAIJ4SVFO3HNPOC",
+      "exclusive": 527279,
+      "frame": "VM:18051456:swap",
+      "function": "swap",
+      "id": 112,
+      "inclusive": 709096,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 10325,
+        "InstantiateWasmDataSegmentBytes": 1013,
+        "InstantiateWasmDataSegments": 1079,
+        "InstantiateWasmElemSegments": 331,
+        "InstantiateWasmExports": 60348,
+        "InstantiateWasmFunctions": 6729,
+        "InstantiateWasmGlobals": 251,
+        "InstantiateWasmImports": 142479,
+        "InstantiateWasmInstructions": 43030,
+        "InstantiateWasmTableEntries": 309,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 172254,
+        "MemCmp": 5806,
+        "MemCpy": 15016,
+        "VisitObject": 2820,
+        "WasmInsnExec": 63544
+      }
+    },
+    {
+      "boundary": 16705,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 121227,
+      "frame": "SAC:adefce59:transfer",
+      "function": "transfer",
+      "id": 113,
+      "inclusive": 121227,
+      "parent": 112,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 56254,
+        "MemCmp": 20399,
+        "MemCpy": 26403,
+        "ValDeser": 7976,
+        "VisitObject": 9900
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 30145,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 114,
+      "inclusive": 30145,
+      "parent": 112,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 4896,
+        "MemCpy": 5805,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+      "exclusive": 30445,
+      "frame": "SAC:e6a7d9eb:balance",
+      "function": "balance",
+      "id": 115,
+      "inclusive": 30445,
+      "parent": 112,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 5196,
+        "MemCpy": 5805,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+      "exclusive": 33565,
+      "frame": "SAC:e6a7d9eb:balance",
+      "function": "balance",
+      "id": 116,
+      "inclusive": 33565,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7524,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 34648,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 117,
+      "inclusive": 34648,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19272,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16397,
+      "contract": "CBH4M45TQBLDPXOK6L7VYKMEJWFITBOL64BN3WDAIIDT4LNUTWTTOCKF",
+      "exclusive": 30445,
+      "frame": "SAC:4fc673b3:balance",
+      "function": "balance",
+      "id": 118,
+      "inclusive": 30445,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 5196,
+        "MemCpy": 5805,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 33265,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 119,
+      "inclusive": 33265,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 803343,
+      "contract": "CCZC4HGM2BW7TIIS4KBDQEZX67DFZLOL6TZXGUGD6SJZS6IJ5JUAEZZR",
+      "exclusive": 1520151,
+      "frame": "VM:ba2e2579:sym#68661",
+      "function": "swap_strict_receive",
+      "id": 120,
+      "inclusive": 1757274,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 37465,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 12528,
+        "Int256Mul": 51939,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 292226,
+        "MemCmp": 47687,
+        "MemCpy": 71149,
+        "VisitObject": 73200,
+        "WasmInsnExec": 279292
+      }
+    },
+    {
+      "boundary": 17463,
+      "contract": "CBH4M45TQBLDPXOK6L7VYKMEJWFITBOL64BN3WDAIIDT4LNUTWTTOCKF",
+      "exclusive": 112800,
+      "frame": "SAC:4fc673b3:transfer",
+      "function": "transfer",
+      "id": 121,
+      "inclusive": 112800,
+      "parent": 120,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 54384,
+        "MemCmp": 22007,
+        "MemCpy": 25254,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 124323,
+      "frame": "SAC:adefce59:transfer",
+      "function": "transfer",
+      "id": 122,
+      "inclusive": 124323,
+      "parent": 120,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 55767,
+        "MemCmp": 28817,
+        "MemCpy": 29544,
+        "VisitObject": 9900
+      }
+    },
+    {
+      "boundary": 16397,
+      "contract": "CBH4M45TQBLDPXOK6L7VYKMEJWFITBOL64BN3WDAIIDT4LNUTWTTOCKF",
+      "exclusive": 30445,
+      "frame": "SAC:4fc673b3:balance",
+      "function": "balance",
+      "id": 123,
+      "inclusive": 30445,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 5196,
+        "MemCpy": 5805,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 34648,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 124,
+      "inclusive": 34648,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19272,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16399,
+      "contract": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+      "exclusive": 31707,
+      "frame": "SAC:17e24753:balance",
+      "function": "balance",
+      "id": 125,
+      "inclusive": 31707,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17890,
+        "MemCmp": 6060,
+        "MemCpy": 6202,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 33265,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 126,
+      "inclusive": 33265,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 803143,
+      "contract": "CCKGQSQG5JLZBMYMB4HT6M4H7FUC3NK5C75MIHN6627LRAY5B2SYL2AD",
+      "exclusive": 1520844,
+      "frame": "VM:ba2e2579:sym#69171",
+      "function": "swap_strict_receive",
+      "id": 127,
+      "inclusive": 1752304,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 37465,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 12528,
+        "Int256Mul": 51939,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 287755,
+        "MemCmp": 41749,
+        "MemCpy": 71211,
+        "VisitObject": 81840,
+        "WasmInsnExec": 281692
+      }
+    },
+    {
+      "boundary": 17465,
+      "contract": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+      "exclusive": 115240,
+      "frame": "SAC:17e24753:transfer",
+      "function": "transfer",
+      "id": 128,
+      "inclusive": 115240,
+      "parent": 127,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 56204,
+        "MemCmp": 22007,
+        "MemCpy": 25394,
+        "VisitObject": 11340
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 116220,
+      "frame": "SAC:adefce59:transfer",
+      "function": "transfer",
+      "id": 129,
+      "inclusive": 116220,
+      "parent": 127,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 54384,
+        "MemCmp": 24209,
+        "MemCpy": 27432,
+        "VisitObject": 9900
+      }
+    },
+    {
+      "boundary": 16399,
+      "contract": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+      "exclusive": 31707,
+      "frame": "SAC:17e24753:balance",
+      "function": "balance",
+      "id": 130,
+      "inclusive": 31707,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17890,
+        "MemCmp": 6060,
+        "MemCpy": 6202,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 18080,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 34648,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 131,
+      "inclusive": 34648,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19272,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 33265,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 132,
+      "inclusive": 33265,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 133,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 909222,
+      "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+      "exclusive": 16072292,
+      "frame": "VM:ea1bcc8e:sym#69691",
+      "function": "swap_strict_receive",
+      "id": 134,
+      "inclusive": 16319163,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2260880,
+        "InstantiateWasmDataSegmentBytes": 1657,
+        "InstantiateWasmDataSegments": 8099,
+        "InstantiateWasmExports": 250678,
+        "InstantiateWasmFunctions": 27508,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 427439,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 1837440,
+        "Int256Div": 1127880,
+        "Int256Mul": 455909,
+        "Int256Shift": 1421700,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 808785,
+        "MemCmp": 477064,
+        "MemCpy": 483679,
+        "ValDeser": 88645,
+        "VisitObject": 576720,
+        "WasmInsnExec": 5772900
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 130542,
+      "frame": "SAC:adefce59:transfer",
+      "function": "transfer",
+      "id": 135,
+      "inclusive": 130542,
+      "parent": 134,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 55746,
+        "MemCmp": 26901,
+        "MemCpy": 28764,
+        "ValDeser": 7976,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 14213,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 116329,
+      "frame": "SAC:25b4fcd8:transfer",
+      "function": "transfer",
+      "id": 136,
+      "inclusive": 116329,
+      "parent": 134,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 51787,
+        "MemCmp": 22954,
+        "MemCpy": 25697,
+        "ValDeser": 7976,
+        "VisitObject": 7620
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 33265,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 137,
+      "inclusive": 33265,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 138,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 33265,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 139,
+      "inclusive": 33265,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 140,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 803443,
+      "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+      "exclusive": 1552246,
+      "frame": "VM:ba2e2579:sym#74107",
+      "function": "swap_strict_receive",
+      "id": 141,
+      "inclusive": 1777376,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 37465,
+        "InstantiateWasmDataSegmentBytes": 1116,
+        "InstantiateWasmDataSegments": 1979,
+        "InstantiateWasmExports": 194971,
+        "InstantiateWasmFunctions": 16233,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 395057,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 12528,
+        "Int256Mul": 51939,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 302605,
+        "MemCmp": 53439,
+        "MemCpy": 75481,
+        "VisitObject": 82800,
+        "WasmInsnExec": 281324
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 125323,
+      "frame": "SAC:adefce59:transfer",
+      "function": "transfer",
+      "id": 142,
+      "inclusive": 125323,
+      "parent": 141,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 55767,
+        "MemCmp": 28923,
+        "MemCpy": 29478,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 14213,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 99807,
+      "frame": "SAC:25b4fcd8:transfer",
+      "function": "transfer",
+      "id": 143,
+      "inclusive": 99807,
+      "parent": 141,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 50425,
+        "MemCmp": 18158,
+        "MemCpy": 23309,
+        "VisitObject": 7620
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 33265,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 144,
+      "inclusive": 33265,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 145,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 33265,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 146,
+      "inclusive": 33265,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 147,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 758352,
+      "contract": "CCR2CH4GQVCZHG7CHFVMNANCK45CU5DVKXZIIITDZQAU3CEJZ7RQH2MQ",
+      "exclusive": 801231,
+      "frame": "VM:3710b3:token0",
+      "function": "token0",
+      "id": 148,
+      "inclusive": 801231,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2655,
+        "InstantiateWasmDataSegmentBytes": 3839,
+        "InstantiateWasmDataSegments": 3959,
+        "InstantiateWasmExports": 141586,
+        "InstantiateWasmFunctions": 14639,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 401534,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 163064,
+        "MemCmp": 4415,
+        "MemCpy": 9707,
+        "VisitObject": 4560,
+        "WasmInsnExec": 5964
+      }
+    },
+    {
+      "boundary": 758352,
+      "contract": "CCR2CH4GQVCZHG7CHFVMNANCK45CU5DVKXZIIITDZQAU3CEJZ7RQH2MQ",
+      "exclusive": 801231,
+      "frame": "VM:3710b3:token1",
+      "function": "token1",
+      "id": 149,
+      "inclusive": 801231,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2655,
+        "InstantiateWasmDataSegmentBytes": 3839,
+        "InstantiateWasmDataSegments": 3959,
+        "InstantiateWasmExports": 141586,
+        "InstantiateWasmFunctions": 14639,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 401534,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 163064,
+        "MemCmp": 4415,
+        "MemCpy": 9707,
+        "VisitObject": 4560,
+        "WasmInsnExec": 5964
+      }
+    },
+    {
+      "boundary": 758576,
+      "contract": "CCR2CH4GQVCZHG7CHFVMNANCK45CU5DVKXZIIITDZQAU3CEJZ7RQH2MQ",
+      "exclusive": 807064,
+      "frame": "VM:3710b3:sym#74787",
+      "function": "get_oracle_hints",
+      "id": 150,
+      "inclusive": 807064,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 2065,
+        "InstantiateWasmDataSegmentBytes": 3839,
+        "InstantiateWasmDataSegments": 3959,
+        "InstantiateWasmExports": 141586,
+        "InstantiateWasmFunctions": 14639,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 401534,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 163393,
+        "MemCmp": 2652,
+        "MemCpy": 9828,
+        "VisitObject": 6240,
+        "WasmInsnExec": 12020
+      }
+    },
+    {
+      "boundary": 759434,
+      "contract": "CCR2CH4GQVCZHG7CHFVMNANCK45CU5DVKXZIIITDZQAU3CEJZ7RQH2MQ",
+      "exclusive": 7616333,
+      "frame": "VM:3710b3:swap",
+      "function": "swap",
+      "id": 151,
+      "inclusive": 8409907,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 1062295,
+        "InstantiateWasmDataSegmentBytes": 3839,
+        "InstantiateWasmDataSegments": 3959,
+        "InstantiateWasmExports": 141586,
+        "InstantiateWasmFunctions": 14639,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 401534,
+        "InstantiateWasmInstructions": 43030,
+        "Int256AddSub": 329904,
+        "Int256Div": 60840,
+        "Int256Mul": 871421,
+        "Int256Shift": 506100,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 813385,
+        "MemCmp": 93761,
+        "MemCpy": 310709,
+        "VisitObject": 230460,
+        "WasmInsnExec": 2726592
+      }
+    },
+    {
+      "boundary": 426664,
+      "contract": "CD3KRKGDRVWPXVB3VXLUMQKMX6XZ6Q2H334IVZD4XXNAMKSRVQL5GLYF",
+      "exclusive": 475727,
+      "frame": "VM:9f94c577:sym#74997",
+      "function": "get_protocol_fee_1",
+      "id": 152,
+      "inclusive": 475727,
+      "parent": 151,
+      "self_cpu": {
+        "DispatchHostFunction": 2360,
+        "InstantiateWasmDataSegmentBytes": 1274,
+        "InstantiateWasmDataSegments": 4859,
+        "InstantiateWasmExports": 67311,
+        "InstantiateWasmFunctions": 4191,
+        "InstantiateWasmGlobals": 334,
+        "InstantiateWasmImports": 155432,
+        "InstantiateWasmInstructions": 43030,
+        "InvokeVmFunction": 1945,
+        "MemAlloc": 161519,
+        "MemCmp": 4312,
+        "MemCpy": 8404,
+        "VisitObject": 8820,
+        "WasmInsnExec": 11936
+      }
+    },
+    {
+      "boundary": 14213,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 114946,
+      "frame": "SAC:25b4fcd8:transfer",
+      "function": "transfer",
+      "id": 153,
+      "inclusive": 114946,
+      "parent": 151,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 50404,
+        "MemCmp": 22954,
+        "MemCpy": 25697,
+        "ValDeser": 7976,
+        "VisitObject": 7620
+      }
+    },
+    {
+      "boundary": 17763,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 135285,
+      "frame": "SAC:adefce59:transfer",
+      "function": "transfer",
+      "id": 154,
+      "inclusive": 135285,
+      "parent": 151,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 57129,
+        "MemCmp": 29205,
+        "MemCpy": 29820,
+        "ValDeser": 7976,
+        "VisitObject": 10860
+      }
+    },
+    {
+      "boundary": 14205,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 32033,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 155,
+      "inclusive": 32033,
+      "parent": 151,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 15617,
+        "MemCmp": 8088,
+        "MemCpy": 6773,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 17755,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 35583,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 156,
+      "inclusive": 35583,
+      "parent": 151,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 18764,
+        "MemCmp": 8088,
+        "MemCpy": 7176,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "exclusive": 33265,
+      "frame": "SAC:adefce59:balance",
+      "function": "balance",
+      "id": 157,
+      "inclusive": 33265,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 17889,
+        "MemCmp": 7224,
+        "MemCpy": 6597,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26895,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 158,
+      "inclusive": 26895,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14742,
+        "MemCmp": 5196,
+        "MemCpy": 5402,
+        "VisitObject": 1260
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 31184,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 159,
+      "inclusive": 31184,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19114,
+        "MemCmp": 3708,
+        "MemCpy": 6027,
+        "VisitObject": 2040
+      }
+    },
+    {
+      "boundary": 16705,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 93276,
+      "frame": "SAC:cb9a565d:transfer",
+      "function": "transfer",
+      "id": 160,
+      "inclusive": 93276,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 41798,
+        "MemCmp": 18787,
+        "MemCpy": 22316,
+        "VisitObject": 10080
+      }
+    },
+    {
+      "boundary": 16697,
+      "contract": "CDFZUVS5YNLXU7VENKOUDEOHCJGKQNVUBWD7KMN6E7ZROKPYPFLRUJFG",
+      "exclusive": 31184,
+      "frame": "SAC:cb9a565d:balance",
+      "function": "balance",
+      "id": 161,
+      "inclusive": 31184,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 19114,
+        "MemCmp": 3708,
+        "MemCpy": 6027,
+        "VisitObject": 2040
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 21807,
+      "frame": "SAC:25b4fcd8:trust",
+      "function": "trust",
+      "id": 162,
+      "inclusive": 21807,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 13319,
+        "MemCmp": 3333,
+        "MemCpy": 4080,
+        "VisitObject": 780
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 26663,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 163,
+      "inclusive": 26663,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 14242,
+        "MemCmp": 3477,
+        "MemCpy": 4398,
+        "ValDeser": 3471,
+        "VisitObject": 780
+      }
+    },
+    {
+      "boundary": 13155,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 69486,
+      "frame": "SAC:25b4fcd8:transfer",
+      "function": "transfer",
+      "id": 164,
+      "inclusive": 69486,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 36871,
+        "MemCmp": 9946,
+        "MemCpy": 16374,
+        "VisitObject": 6000
+      }
+    },
+    {
+      "boundary": 13147,
+      "contract": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "exclusive": 22628,
+      "frame": "SAC:25b4fcd8:balance",
+      "function": "balance",
+      "id": 165,
+      "inclusive": 22628,
+      "parent": 0,
+      "self_cpu": {
+        "DispatchHostFunction": 295,
+        "MemAlloc": 13772,
+        "MemCmp": 3429,
+        "MemCpy": 4352,
+        "VisitObject": 780
+      }
+    }
+  ],
+  "costs": {
+    "ComputeSha256Hash": {
+      "cpu": 1034986,
+      "gross_mem": 0,
+      "inputs": 10596,
+      "iterations": 125
+    },
+    "DispatchHostFunction": {
+      "cpu": 38177130,
+      "gross_mem": 0,
+      "inputs": null,
+      "iterations": 129414
+    },
+    "InstantiateWasmDataSegmentBytes": {
+      "cpu": 86754,
+      "gross_mem": 781049,
+      "inputs": 793464,
+      "iterations": 51
+    },
+    "InstantiateWasmDataSegments": {
+      "cpu": 246729,
+      "gross_mem": 1388455,
+      "inputs": 1371,
+      "iterations": 51
+    },
+    "InstantiateWasmElemSegments": {
+      "cpu": 993,
+      "gross_mem": 318,
+      "inputs": 3,
+      "iterations": 51
+    },
+    "InstantiateWasmExports": {
+      "cpu": 10080484,
+      "gross_mem": 311309,
+      "inputs": 4343,
+      "iterations": 51
+    },
+    "InstantiateWasmFunctions": {
+      "cpu": 1002852,
+      "gross_mem": 1939514,
+      "inputs": 16989,
+      "iterations": 51
+    },
+    "InstantiateWasmGlobals": {
+      "cpu": 16701,
+      "gross_mem": 10650,
+      "inputs": 200,
+      "iterations": 51
+    },
+    "InstantiateWasmImports": {
+      "cpu": 19934197,
+      "gross_mem": 2347851,
+      "inputs": 3078,
+      "iterations": 51
+    },
+    "InstantiateWasmInstructions": {
+      "cpu": 2194530,
+      "gross_mem": 3605904,
+      "inputs": null,
+      "iterations": 51
+    },
+    "InstantiateWasmTableEntries": {
+      "cpu": 721,
+      "gross_mem": 224,
+      "inputs": 28,
+      "iterations": 51
+    },
+    "InstantiateWasmTypes": {
+      "cpu": 0,
+      "gross_mem": 0,
+      "inputs": null,
+      "iterations": 51
+    },
+    "Int256AddSub": {
+      "cpu": 30276000,
+      "gross_mem": 717750,
+      "inputs": null,
+      "iterations": 7250
+    },
+    "Int256Div": {
+      "cpu": 19890000,
+      "gross_mem": 420750,
+      "inputs": null,
+      "iterations": 4250
+    },
+    "Int256Mul": {
+      "cpu": 10474365,
+      "gross_mem": 179685,
+      "inputs": null,
+      "iterations": 1815
+    },
+    "Int256Shift": {
+      "cpu": 24895500,
+      "gross_mem": 1173645,
+      "inputs": null,
+      "iterations": 11855
+    },
+    "InvokeVmFunction": {
+      "cpu": 99195,
+      "gross_mem": 714,
+      "inputs": null,
+      "iterations": 51
+    },
+    "MemAlloc": {
+      "cpu": 21596896,
+      "gross_mem": 63671256,
+      "inputs": 63166024,
+      "iterations": 31577
+    },
+    "MemCmp": {
+      "cpu": 9496820,
+      "gross_mem": 0,
+      "inputs": 5802870,
+      "iterations": 199901
+    },
+    "MemCpy": {
+      "cpu": 9512433,
+      "gross_mem": 0,
+      "inputs": 14283202,
+      "iterations": 184124
+    },
+    "ValDeser": {
+      "cpu": 4525046,
+      "gross_mem": 394260,
+      "inputs": 131420,
+      "iterations": 119
+    },
+    "ValSer": {
+      "cpu": 4452006,
+      "gross_mem": 5251684,
+      "inputs": 129968,
+      "iterations": 20090
+    },
+    "VisitObject": {
+      "cpu": 10157760,
+      "gross_mem": 0,
+      "inputs": null,
+      "iterations": 169296
+    },
+    "WasmInsnExec": {
+      "cpu": 87804684,
+      "gross_mem": 0,
+      "inputs": null,
+      "iterations": 21951171
+    }
+  },
+  "cpu": 305956782,
+  "effects_sha256": "9e3693b73f931b0b4767ec2160cacd4f49f7dcc7538a4df9edd203748d2ee764",
+  "event_and_return_bytes": 15028,
+  "footprint": 125,
+  "host_revision": "cacb0a9324ec193ea66926e8eb5cc921b06a0066-dirty",
+  "input_cap": 1154337695660,
+  "ledger": 66000214,
+  "mode": "experimental-fixed-forward-weights-weight-25",
+  "payout": 7488975378808,
+  "peak": 26423066,
+  "protocol": 31,
+  "refund": 89072577973,
+  "spent": 1065265117687,
+  "trials": [
+    {
+      "charged": 305956782,
+      "cpu_cap": 400000000,
+      "host_error": null,
+      "memory_cap": 41943040,
+      "peak": 26423066
+    }
+  ],
+  "write_bytes": 104348,
+  "writes": 100
+}

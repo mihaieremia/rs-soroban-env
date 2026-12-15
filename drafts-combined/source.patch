@@ -1,0 +1,1158 @@
+diff --git a/soroban-env-host/src/budget.rs b/soroban-env-host/src/budget.rs
+index 448397b0..48325af2 100644
+--- a/soroban-env-host/src/budget.rs
++++ b/soroban-env-host/src/budget.rs
+@@ -287,7 +287,7 @@ impl BudgetImpl {
+             IsCpu(false),
+             IsShadowMode(self.is_in_shadow_mode),
+         )?;
+-        if !self.is_in_shadow_mode {
++        if mem_charged != 0 && !self.is_in_shadow_mode {
+             tracker.mem = tracker.mem.saturating_add(mem_charged);
+         }
+         self.mem_bytes
+diff --git a/soroban-env-host/src/budget/dimension.rs b/soroban-env-host/src/budget/dimension.rs
+index 65feb1cf..6d1c5ce2 100644
+--- a/soroban-env-host/src/budget/dimension.rs
++++ b/soroban-env-host/src/budget/dimension.rs
+@@ -186,24 +186,32 @@ impl BudgetDimension {
+         ty: ContractCostType,
+         iterations: u64,
+         input: Option<u64>,
+-        _is_cpu: IsCpu,
++        is_cpu: IsCpu,
+         is_shadow: IsShadowMode,
+     ) -> Result<u64, HostError> {
+         let cm = self.get_cost_model(ty)?;
+         let amount = cm.evaluate(iterations, input)?;
+ 
+         #[cfg(all(not(target_family = "wasm"), feature = "tracy"))]
+-        if _is_cpu.0 {
++        if is_cpu.0 {
+             let _span = tracy_span!("charge");
+             _span.emit_text(ty.name());
+             _span.emit_value(amount);
+         }
+ 
++        if !is_cpu.0 && amount == 0 {
++            return Ok(0);
++        }
+         if is_shadow.0 {
+             self.shadow_net_count = self.shadow_net_count.saturating_add(amount);
+         } else {
+             self.net_count = self.net_count.saturating_add(amount);
+-            self.peak_count = self.peak_count.max(self.net_count);
++            // Only memory is refundable, so CPU usage is monotonic.
++            self.peak_count = if is_cpu.0 {
++                self.net_count
++            } else {
++                self.peak_count.max(self.net_count)
++            };
+         }
+ 
+         Ok(amount)
+diff --git a/soroban-env-host/src/e2e_invoke.rs b/soroban-env-host/src/e2e_invoke.rs
+index 849e397e..2752a6cf 100644
+--- a/soroban-env-host/src/e2e_invoke.rs
++++ b/soroban-env-host/src/e2e_invoke.rs
+@@ -249,7 +249,10 @@ fn get_ledger_changes<S: EntryTTLSource + ?Sized>(
+         else {
+             continue;
+         };
+-        let mut entry_change = LedgerEntryChange::default();
++        let mut entry_change = LedgerEntryChange {
++            encoded_key: Vec::with_capacity(64),
++            ..Default::default()
++        };
+         metered_write_xdr(budget, key, &mut entry_change.encoded_key)?;
+         let durability = get_key_durability(key);
+ 
+@@ -315,7 +318,7 @@ fn get_ledger_changes<S: EntryTTLSource + ?Sized>(
+             AccessType::ReadWrite => {
+                 if let Some((entry, _)) = maybe_new_entry_with_live_until_ledger {
+                     let entry = entry.decoded(budget)?;
+-                    let mut entry_buf = vec![];
++                    let mut entry_buf = Vec::with_capacity(128);
+                     metered_write_xdr(budget, entry.as_ref(), &mut entry_buf)?;
+                     entry_change.new_entry_size_bytes_for_rent = entry_size_for_rent(
+                         budget,
+@@ -367,7 +370,10 @@ fn add_footprint_only_ledger_changes(
+             if storage.map.contains_key::<Rc<LedgerKey>>(key, budget)? {
+                 continue;
+             }
+-            let mut entry_change = LedgerEntryChange::default();
++            let mut entry_change = LedgerEntryChange {
++                encoded_key: Vec::with_capacity(64),
++                ..Default::default()
++            };
+             metered_write_xdr(budget, key.as_ref(), &mut entry_change.encoded_key)?;
+             entry_change.read_only = matches!(*access_type, AccessType::ReadOnly);
+             Vec::<LedgerEntryChange>::charge_bulk_init_cpy(1, budget)?;
+@@ -511,6 +517,7 @@ where
+         false,
+     )?;
+ 
++    let storage_map = Rc::metered_new(storage_map, budget)?;
+     let init_storage_map = storage_map.metered_clone(budget)?;
+ 
+     let storage = Storage::with_enforcing_footprint_and_map(footprint, storage_map);
+@@ -559,7 +566,7 @@ where
+         let ledger_changes = get_ledger_changes(
+             &budget,
+             &storage,
+-            &init_storage_map,
++            init_storage_map.as_ref(),
+             &resources.footprint,
+             &initial_entry_sizes_for_rent,
+             min_live_until_ledger,
+@@ -944,7 +951,7 @@ pub fn invoke_host_function_in_recording_mode(
+                 ledger_seq,
+                 true,
+             )?;
+-        let _init_storage_clone = init_storage.metered_clone(budget)?;
++        let _init_storage_clone = Rc::metered_new(init_storage, budget)?.metered_clone(budget)?;
+         Ok((
+             footprint,
+             disk_read_bytes,
+@@ -1030,7 +1037,7 @@ pub fn encode_contract_events(budget: &Budget, events: &Events) -> Result<Vec<Ve
+         .iter()
+         .filter(|e| !e.failed_call && e.event.type_ != ContractEventType::Diagnostic)
+         .map(|e| {
+-            let mut buf = vec![];
++            let mut buf = Vec::with_capacity(128);
+             metered_write_xdr(budget, &e.event, &mut buf)?;
+             Ok(buf)
+         })
+@@ -1066,11 +1073,17 @@ fn build_storage_footprint_from_xdr(
+     budget: &Budget,
+     footprint: &LedgerFootprint,
+ ) -> Result<Footprint, HostError> {
+-    let mut footprint_map = FootprintMap::new();
++    let mut footprint_map = FootprintMap::for_batch(
++        footprint
++            .read_write
++            .len()
++            .saturating_add(footprint.read_only.len()),
++        budget,
++    )?;
+ 
+     for key in footprint.read_write.as_slice() {
+         Storage::check_supported_ledger_key_type(key)?;
+-        footprint_map = footprint_map.insert(
++        footprint_map = footprint_map.batch_insert(
+             Rc::metered_new(key.metered_clone(budget)?, budget)?,
+             AccessType::ReadWrite,
+             budget,
+@@ -1079,7 +1092,7 @@ fn build_storage_footprint_from_xdr(
+ 
+     for key in footprint.read_only.as_slice() {
+         Storage::check_supported_ledger_key_type(key)?;
+-        footprint_map = footprint_map.insert(
++        footprint_map = footprint_map.batch_insert(
+             Rc::metered_new(key.metered_clone(budget)?, budget)?,
+             AccessType::ReadOnly,
+             budget,
+@@ -1099,7 +1112,6 @@ where
+     T: AsRef<[u8]>,
+     LI: ExactSizeIterator<Item = (Option<T>, Option<TtlLedgerEntryMeta>)>,
+ {
+-    let mut storage_map = StorageMap::new();
+     let mut initial_entry_sizes_for_rent = Vec::with_capacity(encoded_ledger_entries.len());
+ 
+     let key_count = footprint
+@@ -1110,6 +1122,7 @@ where
+         return Err(storage_internal_error());
+     }
+ 
++    let mut storage_map = StorageMap::for_batch(key_count, budget)?;
+     let footprint_keys = footprint
+         .read_only
+         .as_slice()
+@@ -1192,7 +1205,7 @@ where
+             }
+         };
+         initial_entry_sizes_for_rent.push(maybe_ttl_meta.map(|ttl| ttl.entry_size_for_rent));
+-        storage_map = storage_map.insert(key_rc, maybe_entry_with_live_until, budget)?;
++        storage_map = storage_map.batch_insert(key_rc, maybe_entry_with_live_until, budget)?;
+     }
+ 
+     Ok((storage_map, initial_entry_sizes_for_rent))
+diff --git a/soroban-env-host/src/host.rs b/soroban-env-host/src/host.rs
+index 425a2a2e..e10f6bf9 100644
+--- a/soroban-env-host/src/host.rs
++++ b/soroban-env-host/src/host.rs
+@@ -99,6 +99,7 @@ struct HostImpl {
+     source_account: RefCell<Option<AccountId>>,
+     ledger: RefCell<Option<LedgerInfo>>,
+     objects: RefCell<Vec<HostObject>>,
++    last_checked_object: core::cell::Cell<Option<u64>>,
+     storage: RefCell<Storage>,
+     context_stack: RefCell<Vec<Context>>,
+     // Note: budget is refcounted and is _not_ deep-cloned when you call HostImpl::deep_clone,
+@@ -196,6 +197,7 @@ macro_rules! impl_checked_borrow_helpers {
+     ($field:ident, $t:ty, $borrow:ident, $borrow_mut:ident) => {
+         impl Host {
+             #[allow(dead_code, unused_imports)]
++            #[inline(always)]
+             pub(crate) fn $borrow(&self) -> Result<std::cell::Ref<'_, $t>, HostError> {
+                 use crate::host::error::TryBorrowOrErr;
+                 self.0.$field.try_borrow_or_err_with(
+@@ -204,6 +206,7 @@ macro_rules! impl_checked_borrow_helpers {
+                 )
+             }
+             #[allow(dead_code, unused_imports)]
++            #[inline(always)]
+             pub(crate) fn $borrow_mut(&self) -> Result<std::cell::RefMut<'_, $t>, HostError> {
+                 use crate::host::error::TryBorrowOrErr;
+                 self.0.$field.try_borrow_mut_or_err_with(
+@@ -361,6 +364,47 @@ impl Debug for Host {
+ }
+ 
+ impl Host {
++    pub(crate) fn check_object_tag(&self, obj: Object, hobj: &HostObject) -> Result<(), HostError> {
++        use crate::{xdr, Tag};
++        match (hobj, obj.to_val().get_tag()) {
++            (HostObject::Vec(_), Tag::VecObject)
++            | (HostObject::Map(_), Tag::MapObject)
++            | (HostObject::U64(_), Tag::U64Object)
++            | (HostObject::I64(_), Tag::I64Object)
++            | (HostObject::TimePoint(_), Tag::TimepointObject)
++            | (HostObject::Duration(_), Tag::DurationObject)
++            | (HostObject::U128(_), Tag::U128Object)
++            | (HostObject::I128(_), Tag::I128Object)
++            | (HostObject::U256(_), Tag::U256Object)
++            | (HostObject::I256(_), Tag::I256Object)
++            | (HostObject::Bytes(_), Tag::BytesObject)
++            | (HostObject::String(_), Tag::StringObject)
++            | (HostObject::Symbol(_), Tag::SymbolObject)
++            | (HostObject::Address(_), Tag::AddressObject)
++            | (HostObject::MuxedAddress(_), Tag::MuxedAddressObject)
++            | (HostObject::ExecutableTag(_), Tag::ExecutableTagObject) => Ok(()),
++            _ => Err(self.err(
++                xdr::ScErrorType::Value,
++                xdr::ScErrorCode::InvalidInput,
++                "mis-tagged object reference",
++                &[],
++            )),
++        }
++    }
++
++    pub(crate) fn check_export_object(&self, obj: Object) -> Result<(), HostError> {
++        if self.0.last_checked_object.get() == Some(obj.to_val().get_payload()) {
++            return Ok(());
++        }
++        self.check_obj_integrity(obj)
++    }
++
++    pub(crate) fn remember_checked_object(&self, obj: Object) {
++        self.0
++            .last_checked_object
++            .set(Some(obj.to_val().get_payload()));
++    }
++
+     /// Constructs a new [`Host`] that will use the provided [`Storage`] for
+     /// contract-data access functions such as
+     /// [`Env::get_contract_data`].
+@@ -372,6 +416,7 @@ impl Host {
+             source_account: RefCell::new(None),
+             ledger: RefCell::new(None),
+             objects: Default::default(),
++            last_checked_object: Default::default(),
+             storage: RefCell::new(storage),
+             context_stack: Default::default(),
+             budget,
+@@ -811,31 +856,7 @@ impl EnvBase for Host {
+     }
+ 
+     fn check_obj_integrity(&self, obj: Object) -> Result<(), HostError> {
+-        use crate::{xdr, Tag};
+-        self.visit_obj_untyped(obj, |hobj| match (hobj, obj.to_val().get_tag()) {
+-            (HostObject::Vec(_), Tag::VecObject)
+-            | (HostObject::Map(_), Tag::MapObject)
+-            | (HostObject::U64(_), Tag::U64Object)
+-            | (HostObject::I64(_), Tag::I64Object)
+-            | (HostObject::TimePoint(_), Tag::TimepointObject)
+-            | (HostObject::Duration(_), Tag::DurationObject)
+-            | (HostObject::U128(_), Tag::U128Object)
+-            | (HostObject::I128(_), Tag::I128Object)
+-            | (HostObject::U256(_), Tag::U256Object)
+-            | (HostObject::I256(_), Tag::I256Object)
+-            | (HostObject::Bytes(_), Tag::BytesObject)
+-            | (HostObject::String(_), Tag::StringObject)
+-            | (HostObject::Symbol(_), Tag::SymbolObject)
+-            | (HostObject::Address(_), Tag::AddressObject)
+-            | (HostObject::MuxedAddress(_), Tag::MuxedAddressObject)
+-            | (HostObject::ExecutableTag(_), Tag::ExecutableTagObject) => Ok(()),
+-            _ => Err(self.err(
+-                xdr::ScErrorType::Value,
+-                xdr::ScErrorCode::InvalidInput,
+-                "mis-tagged object reference",
+-                &[],
+-            )),
+-        })
++        self.visit_obj_untyped(obj, |hobj| self.check_object_tag(obj, hobj))
+     }
+ 
+     // This function is somewhat subtle.
+@@ -901,6 +922,7 @@ impl EnvBase for Host {
+         x
+     }
+ 
++    #[inline(always)]
+     fn tracing_enabled(&self) -> bool {
+         if let Ok(disable_tracing) = self.0.disable_tracing.try_borrow() {
+             if *disable_tracing {
+diff --git a/soroban-env-host/src/host/data_helper.rs b/soroban-env-host/src/host/data_helper.rs
+index 0ac2d67d..d7dff9f0 100644
+--- a/soroban-env-host/src/host/data_helper.rs
++++ b/soroban-env-host/src/host/data_helper.rs
+@@ -97,9 +97,16 @@ impl Host {
+         &self,
+         entry: &LedgerEntry,
+     ) -> Result<ScContractInstance, HostError> {
++        self.borrow_contract_instance(entry)?.metered_clone(self)
++    }
++
++    pub(super) fn borrow_contract_instance<'a>(
++        &self,
++        entry: &'a LedgerEntry,
++    ) -> Result<&'a ScContractInstance, HostError> {
+         match &entry.data {
+             LedgerEntryData::ContractData(e) => match &e.val {
+-                ScVal::ContractInstance(instance) => instance.metered_clone(self),
++                ScVal::ContractInstance(instance) => Ok(instance),
+                 _ => Err(self.err(
+                     ScErrorType::Storage,
+                     ScErrorCode::InternalError,
+@@ -1100,7 +1107,7 @@ impl Host {
+                 }
+                 None => None,
+             };
+-            storage.map = storage.map.insert(key, val, self.as_budget())?;
++            storage.insert_entry(key, val, self.as_budget())?;
+             Ok(())
+         })
+     }
+diff --git a/soroban-env-host/src/host/error.rs b/soroban-env-host/src/host/error.rs
+index 4f40b643..a17f4d9f 100644
+--- a/soroban-env-host/src/host/error.rs
++++ b/soroban-env-host/src/host/error.rs
+@@ -199,10 +199,12 @@ impl From<HostError> for std::io::Error {
+ pub(crate) trait TryBorrowOrErr<T> {
+     fn try_borrow_or_err(&self) -> Result<Ref<'_, T>, Error>;
+     fn try_borrow_mut_or_err(&self) -> Result<RefMut<'_, T>, Error>;
++    #[inline(always)]
+     fn try_borrow_or_err_with(&self, host: &Host, msg: &str) -> Result<Ref<'_, T>, HostError> {
+         self.try_borrow_or_err()
+             .map_err(|e| host.error(e, msg, &[]))
+     }
++    #[inline(always)]
+     fn try_borrow_mut_or_err_with(
+         &self,
+         host: &Host,
+diff --git a/soroban-env-host/src/host/frame.rs b/soroban-env-host/src/host/frame.rs
+index a87a86fa..6d25fe36 100644
+--- a/soroban-env-host/src/host/frame.rs
++++ b/soroban-env-host/src/host/frame.rs
+@@ -43,7 +43,7 @@ const RESERVED_CONTRACT_FN_PREFIX: &str = "__";
+ // Notes on metering: `RollbackPoint` are metered under Frame operations
+ // #[derive(Clone)]
+ pub(super) struct RollbackPoint {
+-    storage: StorageMap,
++    storage: Rc<StorageMap>,
+     events: usize,
+     auth: AuthorizationManagerSnapshot,
+ }
+@@ -146,7 +146,7 @@ pub(crate) enum Frame {
+         vm: Rc<Vm>,
+         fn_name: Symbol,
+         args: Vec<Val>,
+-        instance: ScContractInstance,
++        instance: Rc<crate::xdr::LedgerEntry>,
+         relative_objects: Vec<Object>,
+     },
+     HostFunction(HostFunctionType),
+@@ -166,14 +166,14 @@ impl Frame {
+         }
+     }
+ 
+-    fn instance(&self) -> Option<&ScContractInstance> {
+-        match self {
+-            Frame::ContractVM { instance, .. } => Some(instance),
++    fn instance(&self, host: &Host) -> Result<Option<&ScContractInstance>, HostError> {
++        Ok(match self {
++            Frame::ContractVM { instance, .. } => Some(host.borrow_contract_instance(instance)?),
+             Frame::HostFunction(_) => None,
+             Frame::StellarAssetContract(_, _, _, instance) => Some(instance),
+             #[cfg(any(test, feature = "testutils"))]
+             Frame::TestContract(tc) => Some(&tc.instance),
+-        }
++        })
+     }
+     #[cfg(any(test, feature = "testutils"))]
+     fn is_contract_vm(&self) -> bool {
+@@ -326,6 +326,7 @@ impl Host {
+     //
+     // Notes on metering: aquiring the current frame is cheap and not charged.
+     // Metering happens in the passed-in closure where actual work is being done.
++    #[inline(always)]
+     pub(super) fn with_current_context_mut<F, U>(&self, f: F) -> Result<U, HostError>
+     where
+         F: FnOnce(&mut Context) -> Result<U, HostError>,
+@@ -373,6 +374,7 @@ impl Host {
+         }
+     }
+ 
++    #[inline(always)]
+     pub(crate) fn with_current_frame_relative_object_table<F, U>(
+         &self,
+         f: F,
+@@ -908,7 +910,11 @@ impl Host {
+     ) -> Result<Val, HostError> {
+         // Create key for storage
+         let storage_key = self.contract_instance_ledger_key(contract_id)?;
+-        let instance = self.retrieve_contract_instance_from_storage(&storage_key)?;
++        // Keep the immutable entry from frame entry, even if a nested call writes a new one.
++        let entry = self
++            .try_borrow_storage_mut()?
++            .get(&storage_key, self, None)?;
++        let instance = self.borrow_contract_instance(&entry)?;
+         Vec::<Val>::charge_bulk_init_cpy(args.len() as u64, self.as_budget())?;
+         let args_vec = args.to_vec();
+         let owned_external_ref_wasm_hash;
+@@ -924,7 +930,7 @@ impl Host {
+                         contract_id.metered_clone(self)?,
+                         *func,
+                         args_vec,
+-                        instance,
++                        instance.metered_clone(self)?,
+                     ),
+                     || {
+                         use crate::builtin_contracts::{BuiltinContract, StellarAssetContract};
+@@ -949,7 +955,12 @@ impl Host {
+         if let Some(contract_fns) = contract_fns {
+             return self.call_test_contract_fn(
+                 contract_fns,
+-                TestContractFrame::new(contract_id.metered_clone(self)?, *func, args_vec, instance),
++                TestContractFrame::new(
++                    contract_id.metered_clone(self)?,
++                    *func,
++                    args_vec,
++                    instance.metered_clone(self)?,
++                ),
+                 contract_id,
+                 func,
+                 args,
+@@ -971,7 +982,7 @@ impl Host {
+                 vm: Rc::clone(&vm),
+                 fn_name: *func,
+                 args: args_vec,
+-                instance,
++                instance: entry,
+                 relative_objects,
+             },
+             || vm.invoke_function_raw(self, func, args, treat_missing_function_as_noop),
+@@ -1272,7 +1283,7 @@ impl Host {
+         if ctx.storage.is_some() {
+             return Ok(());
+         }
+-        let Some(instance) = ctx.frame.instance() else {
++        let Some(instance) = ctx.frame.instance(self)? else {
+             return Err(self.err(
+                 ScErrorType::Context,
+                 ScErrorCode::InternalError,
+diff --git a/soroban-env-host/src/host/invocation_metering.rs b/soroban-env-host/src/host/invocation_metering.rs
+index d3c2c2e8..4da123d8 100644
+--- a/soroban-env-host/src/host/invocation_metering.rs
++++ b/soroban-env-host/src/host/invocation_metering.rs
+@@ -1102,8 +1102,8 @@ mod test {
+         // contract), so 2 writes/bumps are expected.
+         expect![[r#"
+             InvocationResources {
+-                instructions: 4146842,
+-                mem_bytes: 2868943,
++                instructions: 4148590,
++                mem_bytes: 2869103,
+                 disk_read_entries: 0,
+                 memory_read_entries: 2,
+                 write_entries: 2,
+@@ -1120,8 +1120,8 @@ mod test {
+             DetailedInvocationResources {
+                 invocation: CreateContractEntryPoint,
+                 resources: SubInvocationResources {
+-                    instructions: 4146842,
+-                    mem_bytes: 2868943,
++                    instructions: 4148590,
++                    mem_bytes: 2869103,
+                     disk_read_entries: 0,
+                     memory_read_entries: 2,
+                     write_entries: 2,
+@@ -1156,8 +1156,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 311545,
+-                mem_bytes: 1139098,
++                instructions: 311471,
++                mem_bytes: 1138986,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1183,8 +1183,8 @@ mod test {
+                     ),
+                 ),
+                 resources: SubInvocationResources {
+-                    instructions: 311545,
+-                    mem_bytes: 1139098,
++                    instructions: 311471,
++                    mem_bytes: 1138986,
+                     disk_read_entries: 0,
+                     memory_read_entries: 3,
+                     write_entries: 0,
+@@ -1217,8 +1217,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 315596,
+-                mem_bytes: 1139641,
++                instructions: 315506,
++                mem_bytes: 1139461,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 1,
+@@ -1243,8 +1243,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 310844,
+-                mem_bytes: 1138946,
++                instructions: 310317,
++                mem_bytes: 1138726,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1269,8 +1269,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 317507,
+-                mem_bytes: 1139997,
++                instructions: 317854,
++                mem_bytes: 1139857,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 1,
+@@ -1295,8 +1295,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 311357,
+-                mem_bytes: 1139014,
++                instructions: 310812,
++                mem_bytes: 1138726,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1321,8 +1321,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 312582,
+-                mem_bytes: 1139366,
++                instructions: 312474,
++                mem_bytes: 1139118,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1347,8 +1347,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 312984,
+-                mem_bytes: 1139366,
++                instructions: 312876,
++                mem_bytes: 1139118,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1373,8 +1373,8 @@ mod test {
+         assert!(res.is_err());
+         expect![[r#"
+             InvocationResources {
+-                instructions: 312421,
+-                mem_bytes: 1139434,
++                instructions: 312313,
++                mem_bytes: 1139186,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1406,8 +1406,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 315442,
+-                mem_bytes: 1139901,
++                instructions: 315755,
++                mem_bytes: 1139625,
+                 disk_read_entries: 2,
+                 memory_read_entries: 1,
+                 write_entries: 2,
+@@ -1438,8 +1438,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 317979,
+-                mem_bytes: 1140348,
++                instructions: 318729,
++                mem_bytes: 1140112,
+                 disk_read_entries: 3,
+                 memory_read_entries: 0,
+                 write_entries: 3,
+diff --git a/soroban-env-host/src/host/metered_map.rs b/soroban-env-host/src/host/metered_map.rs
+index 50b71732..9e1a81e0 100644
+--- a/soroban-env-host/src/host/metered_map.rs
++++ b/soroban-env-host/src/host/metered_map.rs
+@@ -124,8 +124,13 @@ where
+             map,
+             ctx: Default::default(),
+         };
+-        m.charge_scan(ctx)?;
+-        for w in m.map.as_slice().windows(2) {
++        m.check_order(&m.map, ctx)?;
++        Ok(m)
++    }
++
++    fn check_order(&self, entries: &[(K, V)], ctx: &Ctx) -> Result<(), HostError> {
++        self.charge_access(entries.len(), ctx)?;
++        for w in entries.windows(2) {
+             let [a, b] = w else {
+                 return Err((ScErrorType::Object, ScErrorCode::InternalError).into());
+             };
+@@ -134,7 +139,7 @@ where
+                 _ => return Err((ScErrorType::Object, ScErrorCode::InvalidInput).into()),
+             }
+         }
+-        Ok(m)
++        Ok(())
+     }
+ 
+     // This doesn't take ExactSizeIterator since that is not implemented for Chain
+@@ -193,35 +198,61 @@ where
+         }
+     }
+ 
+-    pub fn insert(&self, key: K, value: V, ctx: &Ctx) -> Result<Self, HostError> {
++    // Build an initially private ledger map with a known upper bound.
++    pub(crate) fn for_batch(limit: usize, ctx: &Ctx) -> Result<Self, HostError> {
++        if u32::try_from(limit).is_err() {
++            return Err(MAP_OOB.into());
++        }
++        super::metered_clone::charge_heap_alloc::<(K, V)>(limit as u64, ctx.as_budget())?;
++        Ok(Self {
++            map: Vec::with_capacity(limit),
++            ctx: Default::default(),
++        })
++    }
++
++    // Consume the private map so failed validation cannot expose a partial update.
++    pub(crate) fn batch_insert(mut self, key: K, value: V, ctx: &Ctx) -> Result<Self, HostError> {
+         self.charge_access(1, ctx)?;
+         match self.find(&key, ctx)? {
+-            Ok(replace_pos) => {
+-                // [0,1,2] replace_pos == 1
+-                // take(1) + new + skip(2)
+-                // [0] + new + [2]
+-                if replace_pos == usize::MAX - 1 {
+-                    return Err(MAP_OOB.into());
+-                }
+-                let init = self.map.iter().take(replace_pos).cloned();
+-                let fini = self.map.iter().skip(replace_pos.saturating_add(1)).cloned();
+-                let iter = init.chain([(key, value)]).chain(fini);
+-                Self::from_exact_iter(iter, ctx)
++            Ok(pos) => {
++                self.charge_access(1, ctx)?;
++                *self.map.get_mut(pos).ok_or(MAP_OOB)? = (key, value);
+             }
+-            Err(insert_pos) => {
+-                // [0,1,2] insert_pos == 1
+-                // take(1) + new + skip(1)
+-                // [0] new [1, 2]
+-                if self.len() == u32::MAX as usize {
++            Err(pos) => {
++                if self.map.len() >= self.map.capacity() || pos > self.map.len() {
+                     return Err(MAP_OOB.into());
+-                } else {
+-                    let init = self.map.iter().take(insert_pos).cloned();
+-                    let fini = self.map.iter().skip(insert_pos).cloned();
+-                    let iter = init.chain([(key, value)]).chain(fini);
+-                    Self::from_exact_iter(iter, ctx)
+                 }
++                self.charge_access(self.map.len().saturating_sub(pos).saturating_add(1), ctx)?;
++                self.map.insert(pos, (key, value));
+             }
+-        }
++        };
++        Self::from_map(self.map, ctx)
++    }
++
++    pub fn insert(&self, key: K, value: V, ctx: &Ctx) -> Result<Self, HostError> {
++        self.charge_access(1, ctx)?;
++        let (pos, skip) = match self.find(&key, ctx)? {
++            Ok(pos) => (pos, 1),
++            Err(_) if self.len() == u32::MAX as usize => return Err(MAP_OOB.into()),
++            Err(pos) => (pos, 0),
++        };
++        let map: Vec<_> = self
++            .map
++            .iter()
++            .take(pos)
++            .cloned()
++            .chain([(key, value)])
++            .chain(self.map.iter().skip(pos.saturating_add(skip)).cloned())
++            .collect();
++        map.charge_deep_clone(ctx.as_budget())?;
++
++        // Only the two pairs touching this key can differ from the ordered input.
++        let range = pos.saturating_sub(1)..map.len().min(pos.saturating_add(2));
++        self.check_order(map.get(range).ok_or(MAP_OOB)?, ctx)?;
++        Ok(Self {
++            map,
++            ctx: Default::default(),
++        })
+     }
+ 
+     pub fn get<Q>(&self, key: &Q, ctx: &Ctx) -> Result<Option<&V>, HostError>
+diff --git a/soroban-env-host/src/host/num.rs b/soroban-env-host/src/host/num.rs
+index d35ea692..72e1ee3b 100644
+--- a/soroban-env-host/src/host/num.rs
++++ b/soroban-env-host/src/host/num.rs
+@@ -18,14 +18,61 @@ macro_rules! impl_wrapping_obj_to_num {
+ 
+ #[macro_export]
+ macro_rules! impl_bignum_host_fns {
++    // Construct through the same typed host table without crossing Env again.
++    (@write $host:ident, $v:ident, U256) => {{
++        match U256Small::try_from($v) {
++            Ok(small) => U256Val::from(small),
++            Err(_) => U256Val::from($host.add_host_object($v)?),
++        }
++    }};
++    (@write $host:ident, $v:ident, I256) => {{
++        match I256Small::try_from($v) {
++            Ok(small) => I256Val::from(small),
++            Err(_) => I256Val::from($host.add_host_object($v)?),
++        }
++    }};
++    (@compute U256, checked_div, $cost:ident, $h:ident, $x:ident, $y:ident) => {{
++        $h.charge_budget(ContractCostType::$cost, None)?;
++        let result = $x.checked_div_rem($y);
++        if !$h.budget_ref().is_in_shadow_mode()? {
++            $h.with_current_frame_opt(|frame| {
++                if let Some(crate::host::frame::Frame::ContractVM { vm, .. }) = frame {
++                    $h.charge_budget(ContractCostType::MemCpy, Some(112))?;
++                    vm.remainder.set(result.map(|(_, r)| ($x, $y, r)));
++                }
++                Ok(())
++            })?;
++        }
++        result.map(|(q, _)| q)
++    }};
++    (@compute U256, checked_rem_euclid, $cost:ident, $h:ident, $x:ident, $y:ident) => {{
++        let hit = $h.with_current_frame_opt(|frame| {
++            if let Some(crate::host::frame::Frame::ContractVM { vm, .. }) = frame {
++                $h.charge_budget(ContractCostType::MemCpy, Some(112))?;
++                if let Some((a,b,r)) = vm.remainder.get() {
++                    if $h.compare(&a, &$x)? == Ordering::Equal && $h.compare(&b, &$y)? == Ordering::Equal {
++                        return Ok(Some(r));
++                    }
++                }
++            }
++            Ok(None)
++        })?;
++        if hit.is_some() { hit } else {
++            $h.charge_budget(ContractCostType::$cost, None)?;
++            $x.checked_rem_euclid($y)
++        }
++    }};
++    (@compute $num:ident, $op:ident, $cost:ident, $h:ident, $x:ident, $y:ident) => {{
++        $h.charge_budget(ContractCostType::$cost, None)?;
++        $x.$op($y)
++    }};
+     (@core $host: ident, $lhs_val: ident, $rhs_val: ident, $maybe_res: ident,
+-           $method: ident, $num: ty, $cost: ident) => {
+-        $host.charge_budget(ContractCostType::$cost, None)?;
++           $method: ident, $num: ident, $cost: ident) => {
+         let lhs: $num = $lhs_val.to_val().try_into_val($host)?;
+         let rhs = $rhs_val.to_val().try_into_val($host)?;
+-        $maybe_res = lhs.$method(rhs);
++        $maybe_res = impl_bignum_host_fns!(@compute $num, $method, $cost, $host, lhs, rhs);
+     };
+-    ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident) => {
++    ($host_fn: ident, $method: ident, $num: ident, $valty: ty, $operand_valty: ty, $cost: ident) => {
+         fn $host_fn(
+             &self,
+             _vmcaller: &mut VmCaller<Self::VmUserState>,
+@@ -44,10 +91,10 @@ macro_rules! impl_bignum_host_fns {
+                     &[lhs_val.to_val(), rhs_val.to_val()],
+                 )
+             })?;
+-            Ok(res.try_into_val(host)?)
++            Ok(impl_bignum_host_fns!(@write host, res, $num))
+         }
+     };
+-    ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident, checked) => {
++    ($host_fn: ident, $method: ident, $num: ident, $valty: ty, $operand_valty: ty, $cost: ident, checked) => {
+         fn $host_fn(
+             &self,
+             _vmcaller: &mut VmCaller<Self::VmUserState>,
+@@ -60,7 +107,7 @@ macro_rules! impl_bignum_host_fns {
+                                          $method, $num, $cost);
+             match maybe_res {
+                 Some(res) => {
+-                    let v: $valty = res.try_into_val(host)?;
++                    let v: $valty = impl_bignum_host_fns!(@write host, res, $num);
+                     Ok(v.to_val())
+                 }
+                 None => Ok(Val::VOID.to_val()),
+diff --git a/soroban-env-host/src/host/trace/fmt.rs b/soroban-env-host/src/host/trace/fmt.rs
+index 7b4341d6..2082df58 100644
+--- a/soroban-env-host/src/host/trace/fmt.rs
++++ b/soroban-env-host/src/host/trace/fmt.rs
+@@ -112,7 +112,13 @@ impl TraceEvent<'_> {
+             } => (
+                 FrameId {
+                     ty: "VM",
+-                    id: (&instance.executable).into(),
++                    id: match &instance.data {
++                        crate::xdr::LedgerEntryData::ContractData(data) => match &data.val {
++                            crate::xdr::ScVal::ContractInstance(i) => (&i.executable).into(),
++                            _ => "".into(),
++                        },
++                        _ => "".into(),
++                    },
+                     sym: Some(*fn_name),
+                 },
+                 &args,
+diff --git a/soroban-env-host/src/host_object.rs b/soroban-env-host/src/host_object.rs
+index b7c79190..cfa55f3b 100644
+--- a/soroban-env-host/src/host_object.rs
++++ b/soroban-env-host/src/host_object.rs
+@@ -423,7 +423,13 @@ impl Host {
+     }
+ 
+     pub(crate) fn absolute_to_relative(&self, val: Val) -> Result<Val, HostError> {
++        // Validate every ingress to the frame table, including arguments and
++        // linear-memory exports. Both tables are append-only for their lifetime.
+         if let Ok(obj) = Object::try_from(val) {
++            if !val.is_good() {
++                return Err((ScErrorType::Value, ScErrorCode::InvalidInput).into());
++            }
++            self.check_export_object(obj)?;
+             let handle = obj.get_handle();
+             return if is_relative_object_handle(handle) {
+                 // This gets "internal error" because we should never have found
+@@ -466,7 +472,14 @@ impl Host {
+         // charge for the new host object, which is just the amortized cost of a
+         // single `HostObject` allocation
+         metered_clone::charge_heap_alloc::<HostObject>(1, self)?;
+-        self.try_borrow_objects_mut()?.push(HOT::inject(hot, self)?);
++        let object = HOT::inject(hot, self)?;
++        let reference = HOT::new_from_handle(handle).into();
++        self.check_object_tag(reference, &object)?;
++        self.try_borrow_objects_mut()?.push(object);
++        // Diagnostics must not change the last real export proof.
++        if !self.budget_ref().is_in_shadow_mode()? {
++            self.remember_checked_object(reference);
++        }
+         Ok(HOT::new_from_handle(handle))
+     }
+ 
+@@ -540,3 +553,35 @@ impl Host {
+         })
+     }
+ }
++
++#[cfg(test)]
++mod export_tests {
++    use super::*;
++
++    #[test]
++    fn only_latest_real_object_uses_export_proof() -> Result<(), HostError> {
++        let host = Host::default();
++        let obj: Object = host.add_host_object(3_u64)?.into();
++        let visits = || {
++            host.budget_ref()
++                .get_tracker(ContractCostType::VisitObject)
++                .unwrap()
++                .iterations
++        };
++        let before = visits();
++        host.check_export_object(obj)?;
++        host.budget_ref().with_shadow_mode(|| {
++            host.add_host_object(4_u64)?;
++            Ok(())
++        });
++        host.check_export_object(obj)?;
++        assert_eq!(visits(), before);
++        let wrong = Object::from_handle_and_tag(obj.get_handle(), crate::Tag::I64Object);
++        assert!(host.check_export_object(wrong).is_err());
++        host.add_host_object(5_u64)?;
++        let before = visits();
++        host.check_export_object(obj)?;
++        assert_eq!(visits(), before + 1);
++        Ok(())
++    }
++}
+diff --git a/soroban-env-host/src/storage.rs b/soroban-env-host/src/storage.rs
+index 9c7f0af4..c55b9a5e 100644
+--- a/soroban-env-host/src/storage.rs
++++ b/soroban-env-host/src/storage.rs
+@@ -183,7 +183,8 @@ pub(crate) enum FootprintMode {
+ pub struct Storage {
+     pub(crate) footprint: Footprint,
+     pub(crate) mode: FootprintMode,
+-    pub(crate) map: StorageMap,
++    // Inserts replace the entire immutable map. Rollback points only need its handle.
++    pub(crate) map: Rc<StorageMap>,
+ }
+ 
+ /// Helper struct holding common state for TTL extension operations.
+@@ -203,6 +204,16 @@ impl TtlExtensionInfo {
+ // Notes on metering: all storage operations: `put`, `get`, `del`, `has` are
+ // covered by the underlying [MeteredOrdMap] and the [Footprint]'s own map.
+ impl Storage {
++    pub(crate) fn insert_entry(
++        &mut self,
++        key: Rc<LedgerKey>,
++        value: Option<HostEntryWithLiveUntil>,
++        budget: &Budget,
++    ) -> Result<(), HostError> {
++        self.map = Rc::metered_new(self.map.insert(key, value, budget)?, budget)?;
++        Ok(())
++    }
++
+     /// Only a subset of Stellar's XDR ledger key or entry types are supported
+     /// by Soroban: accounts, trustlines, contract code and data. The rest are
+     /// never used by stellar-core when interacting with the Soroban host, nor
+@@ -234,11 +245,14 @@ impl Storage {
+     /// Constructs a new [Storage] in [FootprintMode::Enforcing] using a
+     /// given [Footprint] and a storage map populated with all the keys
+     /// listed in the [Footprint].
+-    pub(crate) fn with_enforcing_footprint_and_map(footprint: Footprint, map: StorageMap) -> Self {
++    pub(crate) fn with_enforcing_footprint_and_map(
++        footprint: Footprint,
++        map: impl Into<Rc<StorageMap>>,
++    ) -> Self {
+         Self {
+             mode: FootprintMode::Enforcing,
+             footprint,
+-            map,
++            map: map.into(),
+         }
+     }
+ 
+@@ -398,7 +412,7 @@ impl Storage {
+             )),
+             None => None,
+         };
+-        self.map = self.map.insert(Rc::clone(key), val, host.budget_ref())?;
++        self.insert_entry(Rc::clone(key), val, host.budget_ref())?;
+         Ok(())
+     }
+ 
+@@ -563,7 +577,7 @@ impl Storage {
+         new_live_until: u32,
+     ) -> Result<(), HostError> {
+         if new_live_until > ttl_ext_info.old_live_until {
+-            self.map = self.map.insert(
++            self.insert_entry(
+                 key,
+                 Some((ttl_ext_info.entry, Some(new_live_until))),
+                 host.budget_ref(),
+@@ -784,7 +798,7 @@ impl Storage {
+                         }
+                         None => None,
+                     };
+-                    self.map = self.map.insert(key.clone(), value, host.budget_ref())?;
++                    self.insert_entry(key.clone(), value, host.budget_ref())?;
+                 }
+                 self.footprint.record_access(key, ty, host.budget_ref())?;
+                 self.handle_maybe_expired_entry(key, host)?;
+@@ -819,7 +833,7 @@ impl Storage {
+                     if live_until < li.sequence_number {
+                         match durability {
+                             ContractDataDurability::Temporary => {
+-                                self.map = self.map.insert(key.clone(), None, budget)?;
++                                self.insert_entry(key.clone(), None, budget)?;
+                             }
+                             ContractDataDurability::Persistent => {
+                                 self.footprint
+@@ -834,7 +848,7 @@ impl Storage {
+                                         "persistent entry TTL overflow, ledger is mis-configured",
+                                         &[],)
+                                     })?;
+-                                self.map = self.map.insert(
++                                self.insert_entry(
+                                     key.clone(),
+                                     Some((entry.clone(), Some(new_live_until))),
+                                     budget,
+diff --git a/soroban-env-host/src/testutils.rs b/soroban-env-host/src/testutils.rs
+index 5a3833eb..3aef0da1 100644
+--- a/soroban-env-host/src/testutils.rs
++++ b/soroban-env-host/src/testutils.rs
+@@ -437,7 +437,8 @@ impl Host {
+                 map.iter().map(|(k, v)| (k.clone(), v.clone())),
+                 self.budget_ref(),
+             )
+-            .unwrap();
++            .unwrap()
++            .into();
+             storage.mode = crate::storage::FootprintMode::Enforcing;
+             Ok(())
+         })
+diff --git a/soroban-env-host/src/vm.rs b/soroban-env-host/src/vm.rs
+index bc502645..cbfa141f 100644
+--- a/soroban-env-host/src/vm.rs
++++ b/soroban-env-host/src/vm.rs
+@@ -85,6 +85,7 @@ impl Drop for VmInstantiationTimer {
+ /// WASM module. Any other lookups on any tables other than import functions
+ /// will fail.
+ pub struct Vm {
++    pub(crate) remainder: std::cell::Cell<Remainder>,
+     pub(crate) contract_id: ContractId,
+     #[allow(dead_code)]
+     pub(crate) module: Arc<ParsedModule>,
+@@ -93,6 +94,10 @@ pub struct Vm {
+     pub(crate) wasmi_memory: Option<wasmi::Memory>,
+ }
+ 
++// Single invocation only. Never share across frames or transactions.
++type Remainder = Option<(crate::num::U256, crate::num::U256, crate::num::U256)>;
++const _: () = assert!(std::mem::size_of::<Remainder>() <= 112);
++
+ impl std::hash::Hash for Vm {
+     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+         self.contract_id.hash(state);
+@@ -208,7 +213,9 @@ impl Vm {
+         // Here we do _not_ supply the store with any fuel. Fuel is supplied
+         // right before the VM is being run, i.e., before crossing the host->VM
+         // boundary.
++        host.charge_budget(ContractCostType::MemAlloc, Some(112))?;
+         Ok(Rc::new(Self {
++            remainder: Default::default(),
+             contract_id,
+             module: parsed_module,
+             wasmi_store: RefCell::new(wasmi_store),
+diff --git a/soroban-env-host/src/vm/dispatch.rs b/soroban-env-host/src/vm/dispatch.rs
+index f89571d7..5ce78ae7 100644
+--- a/soroban-env-host/src/vm/dispatch.rs
++++ b/soroban-env-host/src/vm/dispatch.rs
+@@ -16,9 +16,12 @@ use wasmi::{
+     Value,
+ };
+ 
+-pub(crate) trait RelativeObjectConversion: WasmiMarshal {
+-    fn absolute_to_relative(self, _host: &Host) -> Result<Self, HostError> {
+-        Ok(self)
++pub(crate) trait RelativeObjectConversion: WasmiMarshal + CheckedEnvArg {
++    fn check_dispatch_arg(self, host: &Host) -> Result<Self, HostError> {
++        self.check_env_arg(host)
++    }
++    fn absolute_to_relative(self, host: &Host) -> Result<Self, HostError> {
++        self.check_env_arg(host)
+     }
+     fn relative_to_absolute(self, _host: &Host) -> Result<Self, HostError> {
+         Ok(self)
+@@ -41,7 +44,21 @@ pub(crate) trait RelativeObjectConversion: WasmiMarshal {
+ macro_rules! impl_relative_object_conversion {
+     ($T:ty) => {
+         impl RelativeObjectConversion for $T {
++            fn check_dispatch_arg(self, host: &Host) -> Result<Self, HostError> {
++                // Marshalling checked the value encoding and the wrapper type.
++                // Object references came from a checked frame entry whose tag
++                // matched the guest tag during relative_to_absolute.
++                if Val::from(self).is_object() {
++                    Ok(self)
++                } else {
++                    self.check_env_arg(host)
++                }
++            }
++
+             fn absolute_to_relative(self, host: &Host) -> Result<Self, HostError> {
++                if !Val::from(self).is_object() {
++                    return self.check_env_arg(host);
++                }
+                 Ok(Self::try_from(host.absolute_to_relative(self.into())?)?)
+             }
+ 
+@@ -251,7 +268,7 @@ macro_rules! generate_dispatch_functions {
+                     // happens to be a natural switching point for that: we have
+                     // conversions to and from both Val and i64 / u64 for
+                     // wasmi::Value.
+-                    let res: Result<_, HostError> = host.$fn_id(&mut vmcaller, $(<$type>::check_env_arg(<$type>::try_marshal_from_relative_value(Value::I64($arg), &host)?, &host)?),*);
++                    let res: Result<_, HostError> = host.$fn_id(&mut vmcaller, $(<$type>::try_marshal_from_relative_value(Value::I64($arg), &host)?.check_dispatch_arg(&host)?),*);
+ 
+                     if host.tracing_enabled()
+                     {
+@@ -270,7 +287,7 @@ macro_rules! generate_dispatch_functions {
+ 
+                     let res = match res {
+                         Ok(ok) => {
+-                            let ok = ok.check_env_arg(&host)?;
++                            // Validate at export, before registering any object.
+                             let val: Value = ok.marshal_relative_from_self(&host)?;
+                             if let Value::I64(v) = val {
+                                 Ok((v,))
+diff --git a/soroban-env-host/src/vm/fuel_refillable.rs b/soroban-env-host/src/vm/fuel_refillable.rs
+index 68448fce..20c0a87f 100644
+--- a/soroban-env-host/src/vm/fuel_refillable.rs
++++ b/soroban-env-host/src/vm/fuel_refillable.rs
+@@ -15,10 +15,12 @@ pub(crate) trait FuelRefillable {
+ 
+     fn reset_fuel(&mut self) -> Result<(), HostError>;
+ 
++    #[inline(always)]
+     fn is_clean(&self) -> Result<bool, HostError> {
+         Ok(self.fuel_consumed()? == 0 && self.fuel_total()? == 0)
+     }
+ 
++    #[inline(always)]
+     fn add_fuel_to_vm(&mut self, host: &Host) -> Result<(), HostError> {
+         if !self.is_clean()? {
+             return Err(host.err(
+@@ -32,6 +34,7 @@ pub(crate) trait FuelRefillable {
+         self.add_fuel(fuel)
+     }
+ 
++    #[inline(always)]
+     fn return_fuel_to_host(&mut self, host: &Host) -> Result<(), HostError> {
+         let fuel = self.fuel_consumed()?;
+         host.as_budget()
+@@ -43,23 +46,27 @@ pub(crate) trait FuelRefillable {
+ macro_rules! impl_refillable_for_store {
+     ($store: ty) => {
+         impl<'a> FuelRefillable for $store {
++            #[inline(always)]
+             fn fuel_consumed(&self) -> Result<u64, HostError> {
+                 self.fuel_consumed().ok_or_else(|| {
+                     HostError::from(wasmi::Error::Store(FuelError::FuelMeteringDisabled))
+                 })
+             }
+ 
++            #[inline(always)]
+             fn fuel_total(&self) -> Result<u64, HostError> {
+                 self.fuel_total().ok_or_else(|| {
+                     HostError::from(wasmi::Error::Store(FuelError::FuelMeteringDisabled))
+                 })
+             }
+ 
++            #[inline(always)]
+             fn add_fuel(&mut self, fuel: u64) -> Result<(), HostError> {
+                 self.add_fuel(fuel)
+                     .map_err(|fe| HostError::from(wasmi::Error::Store(fe)))
+             }
+ 
++            #[inline(always)]
+             fn reset_fuel(&mut self) -> Result<(), HostError> {
+                 self.reset_fuel()
+                     .map_err(|fe| HostError::from(wasmi::Error::Store(fe)))
