@@ -45,17 +45,19 @@ fn xdr_object_conversion() -> Result<(), HostError> {
     )?;
     host.to_host_val(&ScVal::Map(Some(scmap)))?;
     host.with_budget(|budget| {
-        // 3 iterations:
+        // 4 iterations:
+        // - 1 for the copy into the allocated object page
         // - 1 for the vec cpy
         // - 1 for the bulk bytes cpy
         // - 1 for Vec -> MeteredOrdMap element scan
-        assert_eq!(budget.get_tracker(ContractCostType::MemCpy)?.iterations, 3);
-        // 120 bytes in total:
+        assert_eq!(budget.get_tracker(ContractCostType::MemCpy)?.iterations, 4);
+        // 184 bytes in total:
+        // - 64 bytes for the object slot
         // - 72 bytes copied for the ScVal->Val conversion: 24 (Vec bytes) + 2 (map entries) x (8 (padding bytes) + 8 (key bytes) + 8 (val bytes))
         // - 48 bytes for element scan: 2 elements * 24 bytes per element (8 padding bytes + 8 key bytes + 8 val bytes)
         assert_eq!(
             budget.get_tracker(ContractCostType::MemCpy)?.inputs,
-            Some(120)
+            Some(184)
         );
         Ok(())
     })?;
@@ -128,7 +130,7 @@ fn test_vm_fuel_metering() -> Result<(), HostError> {
     })?;
     assert_eq!(
         (cpu_count, cpu_consumed, wasm_mem_alloc, mem_consumed),
-        (4005, 24030, 65536, 73686)
+        (4005, 24030, 65536, 73622)
     );
 
     // giving it the exact required amount will succeed
