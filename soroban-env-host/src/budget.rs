@@ -243,6 +243,7 @@ impl BudgetImpl {
         self.mem_bytes.get_cost(ty, iterations, input)
     }
 
+    #[inline(always)]
     pub fn charge(
         &mut self,
         ty: ContractCostType,
@@ -1401,6 +1402,7 @@ impl Budget {
     /// the input. If the input is `None`, the model is assumed to be constant.
     /// Otherwise it is a linear model.  The caller needs to ensure the input
     /// passed is consistent with the inherent model underneath.
+    #[inline(always)]
     pub fn charge(&self, ty: ContractCostType, input: Option<u64>) -> Result<(), HostError> {
         self.0.try_borrow_mut_or_err()?.charge(ty, 1, input)
     }

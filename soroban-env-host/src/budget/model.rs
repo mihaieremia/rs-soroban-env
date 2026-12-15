@@ -114,6 +114,7 @@ impl TryFrom<ContractCostParamEntry> for MeteredCostComponent {
 }
 
 impl HostCostModel for MeteredCostComponent {
+    #[inline(always)]
     fn evaluate(&self, iterations: u64, input: Option<u64>) -> Result<u64, HostError> {
         let const_term = self.const_term.saturating_mul(iterations);
         match input {
