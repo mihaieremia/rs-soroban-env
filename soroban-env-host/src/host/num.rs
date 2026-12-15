@@ -18,14 +18,46 @@ macro_rules! impl_wrapping_obj_to_num {
 
 #[macro_export]
 macro_rules! impl_bignum_host_fns {
+    // Meter every comparison, including misses. Signed operations and powers
+    // use checked arithmetic. A zero divisor never satisfies lhs < rhs.
+    (@shortcut U256, checked_div, $cost:ident, $h:ident, $x:ident, $y:ident) => {
+        ($h.compare(&$x, &$y)? == Ordering::Less).then_some(U256::ZERO)
+    };
+    (@shortcut U256, checked_rem_euclid, $cost:ident, $h:ident, $x:ident, $y:ident) => {
+        ($h.compare(&$x, &$y)? == Ordering::Less).then_some($x)
+    };
+    (@shortcut U256, checked_add, $cost:ident, $h:ident, $x:ident, $y:ident) => {
+        if $h.compare(&$x, &U256::ZERO)? == Ordering::Equal {
+            Some($y)
+        } else {
+            ($h.compare(&$y, &U256::ZERO)? == Ordering::Equal).then_some($x)
+        }
+    };
+    (@shortcut U256, checked_sub, $cost:ident, $h:ident, $x:ident, $y:ident) => {
+        ($h.compare(&$y, &U256::ZERO)? == Ordering::Equal).then_some($x)
+    };
+    (@shortcut U256, checked_mul, $cost:ident, $h:ident, $x:ident, $y:ident) => {
+        ($h.compare(&$x, &U256::ZERO)? == Ordering::Equal ||
+         $h.compare(&$y, &U256::ZERO)? == Ordering::Equal).then_some(U256::ZERO)
+    };
+    (@shortcut U256, $op:ident, Int256Shift, $h:ident, $x:ident, $y:ident) => {
+        ($h.compare(&$x, &U256::ZERO)? == Ordering::Equal &&
+         $h.compare(&$y, &256u32)? == Ordering::Less).then_some(U256::ZERO)
+    };
+    (@shortcut $num:ident, $op:ident, $cost:ident, $h:ident, $x:ident, $y:ident) => { None };
     (@core $host: ident, $lhs_val: ident, $rhs_val: ident, $maybe_res: ident,
-           $method: ident, $num: ty, $cost: ident) => {
-        $host.charge_budget(ContractCostType::$cost, None)?;
+           $method: ident, $num: ident, $cost: ident) => {
         let lhs: $num = $lhs_val.to_val().try_into_val($host)?;
         let rhs = $rhs_val.to_val().try_into_val($host)?;
-        $maybe_res = lhs.$method(rhs);
+        $maybe_res = match impl_bignum_host_fns!(@shortcut $num, $method, $cost, $host, lhs, rhs) {
+            Some(value) => Some(value),
+            None => {
+                $host.charge_budget(ContractCostType::$cost, None)?;
+                lhs.$method(rhs)
+            }
+        };
     };
-    ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident) => {
+    ($host_fn: ident, $method: ident, $num: ident, $valty: ty, $operand_valty: ty, $cost: ident) => {
         fn $host_fn(
             &self,
             _vmcaller: &mut VmCaller<Self::VmUserState>,
@@ -47,7 +79,7 @@ macro_rules! impl_bignum_host_fns {
             Ok(res.try_into_val(host)?)
         }
     };
-    ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident, checked) => {
+    ($host_fn: ident, $method: ident, $num: ident, $valty: ty, $operand_valty: ty, $cost: ident, checked) => {
         fn $host_fn(
             &self,
             _vmcaller: &mut VmCaller<Self::VmUserState>,

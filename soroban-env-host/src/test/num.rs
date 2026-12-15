@@ -278,6 +278,35 @@ where
 }
 
 #[test]
+fn u256_identities_charge_comparisons_and_preserve_domain_errors() -> Result<(), HostError> {
+    use crate::xdr::ContractCostType::{Int256AddSub, Int256Div, Int256Mul, Int256Shift, MemCmp};
+
+    let host = Host::test_host();
+    let budget = host.as_budget();
+    let zero = U256::ZERO;
+    let one = U256::ONE;
+    let max = U256::MAX;
+    budget.reset_tracker()?;
+    check_num_arith_ok(&host, zero, max, Host::u256_add, max)?;
+    check_num_arith_ok(&host, max, zero, Host::u256_sub, max)?;
+    check_num_arith_ok(&host, max, zero, Host::u256_mul, zero)?;
+    check_num_arith_ok(&host, one, max, Host::u256_div, zero)?;
+    check_num_arith_ok(&host, one, max, Host::u256_rem_euclid, one)?;
+    check_num_arith_rhs_u32_ok(&host, zero, 255, Host::u256_shl, zero)?;
+    for cost in [Int256AddSub, Int256Mul, Int256Div, Int256Shift] {
+        assert_eq!(budget.get_tracker(cost)?.iterations, 0);
+    }
+    assert!(budget.get_tracker(MemCmp)?.iterations >= 8);
+
+    check_num_arith_expect_err(&host, zero, zero, Host::u256_div)?;
+    check_num_arith_expect_err(&host, zero, zero, Host::u256_rem_euclid)?;
+    check_num_arith_rhs_u32_expect_err(&host, zero, 256, Host::u256_shr)?;
+    assert_eq!(budget.get_tracker(Int256Div)?.iterations, 2);
+    assert_eq!(budget.get_tracker(Int256Shift)?.iterations, 1);
+    Ok(())
+}
+
+#[test]
 fn test_u256_arith() -> Result<(), HostError> {
     let host = observe_host!(Host::test_host());
     // add
