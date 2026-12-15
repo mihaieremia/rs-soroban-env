@@ -193,6 +193,37 @@ where
         }
     }
 
+    // Build an initially private ledger map with a known upper bound.
+    pub(crate) fn for_batch(limit: usize, ctx: &Ctx) -> Result<Self, HostError> {
+        if u32::try_from(limit).is_err() {
+            return Err(MAP_OOB.into());
+        }
+        super::metered_clone::charge_heap_alloc::<(K, V)>(limit as u64, ctx.as_budget())?;
+        Ok(Self {
+            map: Vec::with_capacity(limit),
+            ctx: Default::default(),
+        })
+    }
+
+    // Consume the private map so failed validation cannot expose a partial update.
+    pub(crate) fn batch_insert(mut self, key: K, value: V, ctx: &Ctx) -> Result<Self, HostError> {
+        self.charge_access(1, ctx)?;
+        match self.find(&key, ctx)? {
+            Ok(pos) => {
+                self.charge_access(1, ctx)?;
+                *self.map.get_mut(pos).ok_or(MAP_OOB)? = (key, value);
+            }
+            Err(pos) => {
+                if self.map.len() >= self.map.capacity() || pos > self.map.len() {
+                    return Err(MAP_OOB.into());
+                }
+                self.charge_access(self.map.len().saturating_sub(pos).saturating_add(1), ctx)?;
+                self.map.insert(pos, (key, value));
+            }
+        };
+        Self::from_map(self.map, ctx)
+    }
+
     pub fn insert(&self, key: K, value: V, ctx: &Ctx) -> Result<Self, HostError> {
         self.charge_access(1, ctx)?;
         match self.find(&key, ctx)? {

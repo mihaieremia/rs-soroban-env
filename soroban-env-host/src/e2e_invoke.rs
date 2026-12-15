@@ -1066,11 +1066,17 @@ fn build_storage_footprint_from_xdr(
     budget: &Budget,
     footprint: &LedgerFootprint,
 ) -> Result<Footprint, HostError> {
-    let mut footprint_map = FootprintMap::new();
+    let mut footprint_map = FootprintMap::for_batch(
+        footprint
+            .read_write
+            .len()
+            .saturating_add(footprint.read_only.len()),
+        budget,
+    )?;
 
     for key in footprint.read_write.as_slice() {
         Storage::check_supported_ledger_key_type(key)?;
-        footprint_map = footprint_map.insert(
+        footprint_map = footprint_map.batch_insert(
             Rc::metered_new(key.metered_clone(budget)?, budget)?,
             AccessType::ReadWrite,
             budget,
@@ -1079,7 +1085,7 @@ fn build_storage_footprint_from_xdr(
 
     for key in footprint.read_only.as_slice() {
         Storage::check_supported_ledger_key_type(key)?;
-        footprint_map = footprint_map.insert(
+        footprint_map = footprint_map.batch_insert(
             Rc::metered_new(key.metered_clone(budget)?, budget)?,
             AccessType::ReadOnly,
             budget,
@@ -1099,7 +1105,6 @@ where
     T: AsRef<[u8]>,
     LI: ExactSizeIterator<Item = (Option<T>, Option<TtlLedgerEntryMeta>)>,
 {
-    let mut storage_map = StorageMap::new();
     let mut initial_entry_sizes_for_rent = Vec::with_capacity(encoded_ledger_entries.len());
 
     let key_count = footprint
@@ -1110,6 +1115,7 @@ where
         return Err(storage_internal_error());
     }
 
+    let mut storage_map = StorageMap::for_batch(key_count, budget)?;
     let footprint_keys = footprint
         .read_only
         .as_slice()
@@ -1192,7 +1198,7 @@ where
             }
         };
         initial_entry_sizes_for_rent.push(maybe_ttl_meta.map(|ttl| ttl.entry_size_for_rent));
-        storage_map = storage_map.insert(key_rc, maybe_entry_with_live_until, budget)?;
+        storage_map = storage_map.batch_insert(key_rc, maybe_entry_with_live_until, budget)?;
     }
 
     Ok((storage_map, initial_entry_sizes_for_rent))
