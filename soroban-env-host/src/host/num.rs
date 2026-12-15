@@ -18,6 +18,19 @@ macro_rules! impl_wrapping_obj_to_num {
 
 #[macro_export]
 macro_rules! impl_bignum_host_fns {
+    // Construct through the same typed host table without crossing Env again.
+    (@write $host:ident, $v:ident, U256) => {{
+        match U256Small::try_from($v) {
+            Ok(small) => U256Val::from(small),
+            Err(_) => U256Val::from($host.add_host_object($v)?),
+        }
+    }};
+    (@write $host:ident, $v:ident, I256) => {{
+        match I256Small::try_from($v) {
+            Ok(small) => I256Val::from(small),
+            Err(_) => I256Val::from($host.add_host_object($v)?),
+        }
+    }};
     (@core $host: ident, $lhs_val: ident, $rhs_val: ident, $maybe_res: ident,
            $method: ident, $num: ty, $cost: ident) => {
         $host.charge_budget(ContractCostType::$cost, None)?;
@@ -25,7 +38,7 @@ macro_rules! impl_bignum_host_fns {
         let rhs = $rhs_val.to_val().try_into_val($host)?;
         $maybe_res = lhs.$method(rhs);
     };
-    ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident) => {
+    ($host_fn: ident, $method: ident, $num: ident, $valty: ty, $operand_valty: ty, $cost: ident) => {
         fn $host_fn(
             &self,
             _vmcaller: &mut VmCaller<Self::VmUserState>,
@@ -44,10 +57,10 @@ macro_rules! impl_bignum_host_fns {
                     &[lhs_val.to_val(), rhs_val.to_val()],
                 )
             })?;
-            Ok(res.try_into_val(host)?)
+            Ok(impl_bignum_host_fns!(@write host, res, $num))
         }
     };
-    ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident, checked) => {
+    ($host_fn: ident, $method: ident, $num: ident, $valty: ty, $operand_valty: ty, $cost: ident, checked) => {
         fn $host_fn(
             &self,
             _vmcaller: &mut VmCaller<Self::VmUserState>,
@@ -60,7 +73,7 @@ macro_rules! impl_bignum_host_fns {
                                          $method, $num, $cost);
             match maybe_res {
                 Some(res) => {
-                    let v: $valty = res.try_into_val(host)?;
+                    let v: $valty = impl_bignum_host_fns!(@write host, res, $num);
                     Ok(v.to_val())
                 }
                 None => Ok(Val::VOID.to_val()),
