@@ -112,7 +112,13 @@ impl TraceEvent<'_> {
             } => (
                 FrameId {
                     ty: "VM",
-                    id: (&instance.executable).into(),
+                    id: match &instance.data {
+                        crate::xdr::LedgerEntryData::ContractData(data) => match &data.val {
+                            crate::xdr::ScVal::ContractInstance(i) => (&i.executable).into(),
+                            _ => "".into(),
+                        },
+                        _ => "".into(),
+                    },
                     sym: Some(*fn_name),
                 },
                 &args,

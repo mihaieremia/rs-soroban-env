@@ -97,9 +97,16 @@ impl Host {
         &self,
         entry: &LedgerEntry,
     ) -> Result<ScContractInstance, HostError> {
+        self.borrow_contract_instance(entry)?.metered_clone(self)
+    }
+
+    pub(super) fn borrow_contract_instance<'a>(
+        &self,
+        entry: &'a LedgerEntry,
+    ) -> Result<&'a ScContractInstance, HostError> {
         match &entry.data {
             LedgerEntryData::ContractData(e) => match &e.val {
-                ScVal::ContractInstance(instance) => instance.metered_clone(self),
+                ScVal::ContractInstance(instance) => Ok(instance),
                 _ => Err(self.err(
                     ScErrorType::Storage,
                     ScErrorCode::InternalError,

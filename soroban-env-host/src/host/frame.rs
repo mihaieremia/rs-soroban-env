@@ -146,7 +146,7 @@ pub(crate) enum Frame {
         vm: Rc<Vm>,
         fn_name: Symbol,
         args: Vec<Val>,
-        instance: ScContractInstance,
+        instance: Rc<crate::xdr::LedgerEntry>,
         relative_objects: Vec<Object>,
     },
     HostFunction(HostFunctionType),
@@ -166,14 +166,14 @@ impl Frame {
         }
     }
 
-    fn instance(&self) -> Option<&ScContractInstance> {
-        match self {
-            Frame::ContractVM { instance, .. } => Some(instance),
+    fn instance(&self, host: &Host) -> Result<Option<&ScContractInstance>, HostError> {
+        Ok(match self {
+            Frame::ContractVM { instance, .. } => Some(host.borrow_contract_instance(instance)?),
             Frame::HostFunction(_) => None,
             Frame::StellarAssetContract(_, _, _, instance) => Some(instance),
             #[cfg(any(test, feature = "testutils"))]
             Frame::TestContract(tc) => Some(&tc.instance),
-        }
+        })
     }
     #[cfg(any(test, feature = "testutils"))]
     fn is_contract_vm(&self) -> bool {
@@ -908,7 +908,11 @@ impl Host {
     ) -> Result<Val, HostError> {
         // Create key for storage
         let storage_key = self.contract_instance_ledger_key(contract_id)?;
-        let instance = self.retrieve_contract_instance_from_storage(&storage_key)?;
+        // Keep the immutable entry from frame entry, even if a nested call writes a new one.
+        let entry = self
+            .try_borrow_storage_mut()?
+            .get(&storage_key, self, None)?;
+        let instance = self.borrow_contract_instance(&entry)?;
         Vec::<Val>::charge_bulk_init_cpy(args.len() as u64, self.as_budget())?;
         let args_vec = args.to_vec();
         let owned_external_ref_wasm_hash;
@@ -924,7 +928,7 @@ impl Host {
                         contract_id.metered_clone(self)?,
                         *func,
                         args_vec,
-                        instance,
+                        instance.metered_clone(self)?,
                     ),
                     || {
                         use crate::builtin_contracts::{BuiltinContract, StellarAssetContract};
@@ -949,7 +953,12 @@ impl Host {
         if let Some(contract_fns) = contract_fns {
             return self.call_test_contract_fn(
                 contract_fns,
-                TestContractFrame::new(contract_id.metered_clone(self)?, *func, args_vec, instance),
+                TestContractFrame::new(
+                    contract_id.metered_clone(self)?,
+                    *func,
+                    args_vec,
+                    instance.metered_clone(self)?,
+                ),
                 contract_id,
                 func,
                 args,
@@ -971,7 +980,7 @@ impl Host {
                 vm: Rc::clone(&vm),
                 fn_name: *func,
                 args: args_vec,
-                instance,
+                instance: entry,
                 relative_objects,
             },
             || vm.invoke_function_raw(self, func, args, treat_missing_function_as_noop),
@@ -1272,7 +1281,7 @@ impl Host {
         if ctx.storage.is_some() {
             return Ok(());
         }
-        let Some(instance) = ctx.frame.instance() else {
+        let Some(instance) = ctx.frame.instance(self)? else {
             return Err(self.err(
                 ScErrorType::Context,
                 ScErrorCode::InternalError,
