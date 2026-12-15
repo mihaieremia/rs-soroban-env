@@ -1,0 +1,1346 @@
+{
+  "base": {
+    "wide": {
+      "cpu": 729481681,
+      "peak": 52811780,
+      "spent": 999999999957,
+      "payout": 7488975378808,
+      "refund": 154337695703,
+      "effects_sha256": "90fad76df69118a7f0f77fba4ac4473b32cc05365e384ac14380d6ab8559af92",
+      "trials": [
+        {
+          "charged": 400000108,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 24419727
+        },
+        {
+          "charged": 664204570,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41943237
+        },
+        {
+          "charged": 650000058,
+          "cpu_cap": 650000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 60000000,
+          "peak": 40483158
+        },
+        {
+          "charged": 710001981,
+          "cpu_cap": 710000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 60000000,
+          "peak": 46428154
+        },
+        {
+          "charged": 729481681,
+          "cpu_cap": 800000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 52811780
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 166,
+      "visits": 876306
+    },
+    "forward": {
+      "cpu": 326113700,
+      "peak": 37555387,
+      "spent": 1000000000000,
+      "payout": 7488975378808,
+      "refund": 0,
+      "effects_sha256": "9181beb241b1deeef95b260a35517ef97d44c4f69d1347d86b60e0f613341adc",
+      "trials": [
+        {
+          "charged": 326113700,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 37555387
+        }
+      ],
+      "event_and_return_bytes": 14784,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 144,
+      "visits": 357604
+    },
+    "fixed": {
+      "cpu": 346649168,
+      "peak": 30498810,
+      "spent": 1142794318703,
+      "payout": 7488975378808,
+      "refund": 11543376957,
+      "effects_sha256": "2358056804f8c8918488481c4d3b1f43ead9fa55fd8dd9cc7190f4c6f0679b31",
+      "trials": [
+        {
+          "charged": 346649168,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 30498810
+        }
+      ],
+      "event_and_return_bytes": 13160,
+      "writes": 69,
+      "write_bytes": 65900,
+      "footprint": 88,
+      "calls": 140,
+      "visits": 399184
+    },
+    "weight-25": {
+      "cpu": 617783850,
+      "peak": 47461346,
+      "spent": 1065265117687,
+      "payout": 7488975378808,
+      "refund": 89072577973,
+      "effects_sha256": "9e3693b73f931b0b4767ec2160cacd4f49f7dcc7538a4df9edd203748d2ee764",
+      "trials": [
+        {
+          "charged": 400000484,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25578278
+        },
+        {
+          "charged": 599139435,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41730603
+        },
+        {
+          "charged": 617783850,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 47461346
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 125,
+      "calls": 166,
+      "visits": 736970
+    },
+    "weight-50": {
+      "cpu": 629023198,
+      "peak": 47935581,
+      "spent": 1021916694390,
+      "payout": 7488975378808,
+      "refund": 132421001270,
+      "effects_sha256": "69739b15f1508f6cbffd7dc9a5b86bc3d6f0132c098b450ad1be197fea11e373",
+      "trials": [
+        {
+          "charged": 400004690,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25555463
+        },
+        {
+          "charged": 609453848,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41881689
+        },
+        {
+          "charged": 629023198,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 47935581
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 128,
+      "calls": 166,
+      "visits": 750604
+    },
+    "weight-75": {
+      "cpu": 664593462,
+      "peak": 49868197,
+      "spent": 1004518486083,
+      "payout": 7488975378808,
+      "refund": 149819209577,
+      "effects_sha256": "5a76755f09744f04fc0c763d6da41a2d49400ee4f76c1c7b7aba1c809ba01bad",
+      "trials": [
+        {
+          "charged": 400000342,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25429504
+        },
+        {
+          "charged": 629403951,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41943047
+        },
+        {
+          "charged": 650000317,
+          "cpu_cap": 650000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 60000000,
+          "peak": 45682131
+        },
+        {
+          "charged": 664593462,
+          "cpu_cap": 710000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 49868197
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 106,
+      "write_bytes": 114344,
+      "footprint": 134,
+      "calls": 166,
+      "visits": 794090
+    }
+  },
+  "read": {
+    "wide": {
+      "cpu": 701899441,
+      "peak": 52811780,
+      "spent": 999999999957,
+      "payout": 7488975378808,
+      "refund": 154337695703,
+      "effects_sha256": "90fad76df69118a7f0f77fba4ac4473b32cc05365e384ac14380d6ab8559af92",
+      "trials": [
+        {
+          "charged": 400001280,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25854460
+        },
+        {
+          "charged": 638228410,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41943237
+        },
+        {
+          "charged": 650000665,
+          "cpu_cap": 650000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 60000000,
+          "peak": 43688786
+        },
+        {
+          "charged": 701899441,
+          "cpu_cap": 710000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 52811780
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 166,
+      "visits": 416602
+    },
+    "forward": {
+      "cpu": 317544440,
+      "peak": 37555387,
+      "spent": 1000000000000,
+      "payout": 7488975378808,
+      "refund": 0,
+      "effects_sha256": "9181beb241b1deeef95b260a35517ef97d44c4f69d1347d86b60e0f613341adc",
+      "trials": [
+        {
+          "charged": 317544440,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 37555387
+        }
+      ],
+      "event_and_return_bytes": 14784,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 144,
+      "visits": 214783
+    },
+    "fixed": {
+      "cpu": 334782908,
+      "peak": 30498810,
+      "spent": 1142794318703,
+      "payout": 7488975378808,
+      "refund": 11543376957,
+      "effects_sha256": "2358056804f8c8918488481c4d3b1f43ead9fa55fd8dd9cc7190f4c6f0679b31",
+      "trials": [
+        {
+          "charged": 334782908,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 30498810
+        }
+      ],
+      "event_and_return_bytes": 13160,
+      "writes": 69,
+      "write_bytes": 65900,
+      "footprint": 88,
+      "calls": 140,
+      "visits": 201413
+    },
+    "weight-25": {
+      "cpu": 595004310,
+      "peak": 47461346,
+      "spent": 1065265117687,
+      "payout": 7488975378808,
+      "refund": 89072577973,
+      "effects_sha256": "9e3693b73f931b0b4767ec2160cacd4f49f7dcc7538a4df9edd203748d2ee764",
+      "trials": [
+        {
+          "charged": 400000259,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 26261018
+        },
+        {
+          "charged": 576604755,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41730603
+        },
+        {
+          "charged": 595004310,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 47461346
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 125,
+      "calls": 166,
+      "visits": 357311
+    },
+    "weight-50": {
+      "cpu": 605767378,
+      "peak": 47935581,
+      "spent": 1021916694390,
+      "payout": 7488975378808,
+      "refund": 132421001270,
+      "effects_sha256": "69739b15f1508f6cbffd7dc9a5b86bc3d6f0132c098b450ad1be197fea11e373",
+      "trials": [
+        {
+          "charged": 400001994,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 26239105
+        },
+        {
+          "charged": 586442888,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41881689
+        },
+        {
+          "charged": 605767378,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 47935581
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 128,
+      "calls": 166,
+      "visits": 363007
+    },
+    "weight-75": {
+      "cpu": 639888642,
+      "peak": 49868197,
+      "spent": 1004518486083,
+      "payout": 7488975378808,
+      "refund": 149819209577,
+      "effects_sha256": "5a76755f09744f04fc0c763d6da41a2d49400ee4f76c1c7b7aba1c809ba01bad",
+      "trials": [
+        {
+          "charged": 400002784,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 26098944
+        },
+        {
+          "charged": 605314011,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41943047
+        },
+        {
+          "charged": 639888642,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 49868197
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 106,
+      "write_bytes": 114344,
+      "footprint": 134,
+      "calls": 166,
+      "visits": 382343
+    }
+  },
+  "ttl": {
+    "wide": {
+      "cpu": 689135751,
+      "peak": 40297435,
+      "spent": 999999999957,
+      "payout": 7488975378808,
+      "refund": 154337695703,
+      "effects_sha256": "90fad76df69118a7f0f77fba4ac4473b32cc05365e384ac14380d6ab8559af92",
+      "trials": [
+        {
+          "charged": 400004547,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 21030559
+        },
+        {
+          "charged": 689135751,
+          "cpu_cap": 800000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 40297435
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 166,
+      "visits": 876306
+    },
+    "forward": {
+      "cpu": 290167362,
+      "peak": 26411245,
+      "spent": 1000000000000,
+      "payout": 7488975378808,
+      "refund": 0,
+      "effects_sha256": "9181beb241b1deeef95b260a35517ef97d44c4f69d1347d86b60e0f613341adc",
+      "trials": [
+        {
+          "charged": 290167362,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 26411245
+        }
+      ],
+      "event_and_return_bytes": 14784,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 144,
+      "visits": 357604
+    },
+    "fixed": {
+      "cpu": 320807350,
+      "peak": 22503744,
+      "spent": 1142794318703,
+      "payout": 7488975378808,
+      "refund": 11543376957,
+      "effects_sha256": "2358056804f8c8918488481c4d3b1f43ead9fa55fd8dd9cc7190f4c6f0679b31",
+      "trials": [
+        {
+          "charged": 320807350,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 22503744
+        }
+      ],
+      "event_and_return_bytes": 13160,
+      "writes": 69,
+      "write_bytes": 65900,
+      "footprint": 88,
+      "calls": 140,
+      "visits": 399184
+    },
+    "weight-25": {
+      "cpu": 580457920,
+      "peak": 35888401,
+      "spent": 1065265117687,
+      "payout": 7488975378808,
+      "refund": 89072577973,
+      "effects_sha256": "9e3693b73f931b0b4767ec2160cacd4f49f7dcc7538a4df9edd203748d2ee764",
+      "trials": [
+        {
+          "charged": 400001285,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 20652577
+        },
+        {
+          "charged": 580457920,
+          "cpu_cap": 800000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 35888401
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 125,
+      "calls": 166,
+      "visits": 736970
+    },
+    "weight-50": {
+      "cpu": 591395268,
+      "peak": 36268496,
+      "spent": 1021916694390,
+      "payout": 7488975378808,
+      "refund": 132421001270,
+      "effects_sha256": "69739b15f1508f6cbffd7dc9a5b86bc3d6f0132c098b450ad1be197fea11e373",
+      "trials": [
+        {
+          "charged": 400000840,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 20717175
+        },
+        {
+          "charged": 591395268,
+          "cpu_cap": 800000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 36268496
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 128,
+      "calls": 166,
+      "visits": 750604
+    },
+    "weight-75": {
+      "cpu": 626059532,
+      "peak": 37918692,
+      "spent": 1004518486083,
+      "payout": 7488975378808,
+      "refund": 149819209577,
+      "effects_sha256": "5a76755f09744f04fc0c763d6da41a2d49400ee4f76c1c7b7aba1c809ba01bad",
+      "trials": [
+        {
+          "charged": 400000217,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 20838946
+        },
+        {
+          "charged": 626059532,
+          "cpu_cap": 800000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 37918692
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 106,
+      "write_bytes": 114344,
+      "footprint": 134,
+      "calls": 166,
+      "visits": 794090
+    }
+  },
+  "pages": {
+    "wide": {
+      "cpu": 696471157,
+      "peak": 51492780,
+      "spent": 999999999957,
+      "payout": 7488975378808,
+      "refund": 154337695703,
+      "effects_sha256": "90fad76df69118a7f0f77fba4ac4473b32cc05365e384ac14380d6ab8559af92",
+      "trials": [
+        {
+          "charged": 400000043,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25166626
+        },
+        {
+          "charged": 640139013,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41697283
+        },
+        {
+          "charged": 650002982,
+          "cpu_cap": 650000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 60000000,
+          "peak": 42679205
+        },
+        {
+          "charged": 696471157,
+          "cpu_cap": 710000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 51492780
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 166,
+      "visits": 876306
+    },
+    "forward": {
+      "cpu": 310256921,
+      "peak": 36928819,
+      "spent": 1000000000000,
+      "payout": 7488975378808,
+      "refund": 0,
+      "effects_sha256": "9181beb241b1deeef95b260a35517ef97d44c4f69d1347d86b60e0f613341adc",
+      "trials": [
+        {
+          "charged": 310256921,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 36928819
+        }
+      ],
+      "event_and_return_bytes": 14784,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 144,
+      "visits": 357604
+    },
+    "fixed": {
+      "cpu": 332303103,
+      "peak": 29931378,
+      "spent": 1142794318703,
+      "payout": 7488975378808,
+      "refund": 11543376957,
+      "effects_sha256": "2358056804f8c8918488481c4d3b1f43ead9fa55fd8dd9cc7190f4c6f0679b31",
+      "trials": [
+        {
+          "charged": 332303103,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 29931378
+        }
+      ],
+      "event_and_return_bytes": 13160,
+      "writes": 69,
+      "write_bytes": 65900,
+      "footprint": 88,
+      "calls": 140,
+      "visits": 399184
+    },
+    "weight-25": {
+      "cpu": 589860218,
+      "peak": 46349146,
+      "spent": 1065265117687,
+      "payout": 7488975378808,
+      "refund": 89072577973,
+      "effects_sha256": "9e3693b73f931b0b4767ec2160cacd4f49f7dcc7538a4df9edd203748d2ee764",
+      "trials": [
+        {
+          "charged": 400001993,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25571396
+        },
+        {
+          "charged": 575012650,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41556079
+        },
+        {
+          "charged": 589860218,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 46349146
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 125,
+      "calls": 166,
+      "visits": 736970
+    },
+    "weight-50": {
+      "cpu": 600641611,
+      "peak": 46806509,
+      "spent": 1021916694390,
+      "payout": 7488975378808,
+      "refund": 132421001270,
+      "effects_sha256": "69739b15f1508f6cbffd7dc9a5b86bc3d6f0132c098b450ad1be197fea11e373",
+      "trials": [
+        {
+          "charged": 400002751,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25549646
+        },
+        {
+          "charged": 585516588,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41964158
+        },
+        {
+          "charged": 600641611,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 46806509
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 128,
+      "calls": 166,
+      "visits": 750604
+    },
+    "weight-75": {
+      "cpu": 634456490,
+      "peak": 48666269,
+      "spent": 1004518486083,
+      "payout": 7488975378808,
+      "refund": 149819209577,
+      "effects_sha256": "5a76755f09744f04fc0c763d6da41a2d49400ee4f76c1c7b7aba1c809ba01bad",
+      "trials": [
+        {
+          "charged": 400000087,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25425166
+        },
+        {
+          "charged": 613637141,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41952154
+        },
+        {
+          "charged": 634456490,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 48666269
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 106,
+      "write_bytes": 114344,
+      "footprint": 134,
+      "calls": 166,
+      "visits": 794090
+    }
+  },
+  "unsigned": {
+    "wide": {
+      "cpu": 497584461,
+      "peak": 46473503,
+      "spent": 999999999957,
+      "payout": 7488975378808,
+      "refund": 154337695703,
+      "effects_sha256": "90fad76df69118a7f0f77fba4ac4473b32cc05365e384ac14380d6ab8559af92",
+      "trials": [
+        {
+          "charged": 400000328,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 30864288
+        },
+        {
+          "charged": 492860511,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41943065
+        },
+        {
+          "charged": 497584461,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 46473503
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 166,
+      "visits": 876306
+    },
+    "forward": {
+      "cpu": 263338788,
+      "peak": 35836153,
+      "spent": 1000000000000,
+      "payout": 7488975378808,
+      "refund": 0,
+      "effects_sha256": "9181beb241b1deeef95b260a35517ef97d44c4f69d1347d86b60e0f613341adc",
+      "trials": [
+        {
+          "charged": 263338788,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 35836153
+        }
+      ],
+      "event_and_return_bytes": 14784,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 144,
+      "visits": 357604
+    },
+    "fixed": {
+      "cpu": 244115364,
+      "peak": 27699486,
+      "spent": 1142794318703,
+      "payout": 7488975378808,
+      "refund": 11543376957,
+      "effects_sha256": "2358056804f8c8918488481c4d3b1f43ead9fa55fd8dd9cc7190f4c6f0679b31",
+      "trials": [
+        {
+          "charged": 244115364,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 27699486
+        }
+      ],
+      "event_and_return_bytes": 13160,
+      "writes": 69,
+      "write_bytes": 65900,
+      "footprint": 88,
+      "calls": 140,
+      "visits": 399184
+    },
+    "weight-25": {
+      "cpu": 427286886,
+      "peak": 42254540,
+      "spent": 1065265117687,
+      "payout": 7488975378808,
+      "refund": 89072577973,
+      "effects_sha256": "9e3693b73f931b0b4767ec2160cacd4f49f7dcc7538a4df9edd203748d2ee764",
+      "trials": [
+        {
+          "charged": 400000067,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 35044975
+        },
+        {
+          "charged": 427028644,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41943194
+        },
+        {
+          "charged": 427286886,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 42254540
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 125,
+      "calls": 166,
+      "visits": 736970
+    },
+    "weight-50": {
+      "cpu": 434421250,
+      "peak": 42616707,
+      "spent": 1021916694390,
+      "payout": 7488975378808,
+      "refund": 132421001270,
+      "effects_sha256": "69739b15f1508f6cbffd7dc9a5b86bc3d6f0132c098b450ad1be197fea11e373",
+      "trials": [
+        {
+          "charged": 400000268,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 35129796
+        },
+        {
+          "charged": 433850804,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41943107
+        },
+        {
+          "charged": 434421250,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 42616707
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 128,
+      "calls": 166,
+      "visits": 750604
+    },
+    "weight-75": {
+      "cpu": 457576274,
+      "peak": 44209951,
+      "spent": 1004518486083,
+      "payout": 7488975378808,
+      "refund": 149819209577,
+      "effects_sha256": "5a76755f09744f04fc0c763d6da41a2d49400ee4f76c1c7b7aba1c809ba01bad",
+      "trials": [
+        {
+          "charged": 400000081,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 33105266
+        },
+        {
+          "charged": 455167012,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41943149
+        },
+        {
+          "charged": 457576274,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 44209951
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 106,
+      "write_bytes": 114344,
+      "footprint": 134,
+      "calls": 166,
+      "visits": 794090
+    }
+  },
+  "inline": {
+    "wide": {
+      "cpu": 729481681,
+      "peak": 52811780,
+      "spent": 999999999957,
+      "payout": 7488975378808,
+      "refund": 154337695703,
+      "effects_sha256": "90fad76df69118a7f0f77fba4ac4473b32cc05365e384ac14380d6ab8559af92",
+      "trials": [
+        {
+          "charged": 400000108,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 24419727
+        },
+        {
+          "charged": 664204570,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41943237
+        },
+        {
+          "charged": 650000058,
+          "cpu_cap": 650000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 60000000,
+          "peak": 40483158
+        },
+        {
+          "charged": 710001981,
+          "cpu_cap": 710000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 60000000,
+          "peak": 46428154
+        },
+        {
+          "charged": 729481681,
+          "cpu_cap": 800000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 52811780
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 166,
+      "visits": 876306
+    },
+    "forward": {
+      "cpu": 326113700,
+      "peak": 37555387,
+      "spent": 1000000000000,
+      "payout": 7488975378808,
+      "refund": 0,
+      "effects_sha256": "9181beb241b1deeef95b260a35517ef97d44c4f69d1347d86b60e0f613341adc",
+      "trials": [
+        {
+          "charged": 326113700,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 37555387
+        }
+      ],
+      "event_and_return_bytes": 14784,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 144,
+      "visits": 357604
+    },
+    "fixed": {
+      "cpu": 346649168,
+      "peak": 30498810,
+      "spent": 1142794318703,
+      "payout": 7488975378808,
+      "refund": 11543376957,
+      "effects_sha256": "2358056804f8c8918488481c4d3b1f43ead9fa55fd8dd9cc7190f4c6f0679b31",
+      "trials": [
+        {
+          "charged": 346649168,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 30498810
+        }
+      ],
+      "event_and_return_bytes": 13160,
+      "writes": 69,
+      "write_bytes": 65900,
+      "footprint": 88,
+      "calls": 140,
+      "visits": 399184
+    },
+    "weight-25": {
+      "cpu": 617783850,
+      "peak": 47461346,
+      "spent": 1065265117687,
+      "payout": 7488975378808,
+      "refund": 89072577973,
+      "effects_sha256": "9e3693b73f931b0b4767ec2160cacd4f49f7dcc7538a4df9edd203748d2ee764",
+      "trials": [
+        {
+          "charged": 400000484,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25578278
+        },
+        {
+          "charged": 599139435,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41730603
+        },
+        {
+          "charged": 617783850,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 47461346
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 125,
+      "calls": 166,
+      "visits": 736970
+    },
+    "weight-50": {
+      "cpu": 629023198,
+      "peak": 47935581,
+      "spent": 1021916694390,
+      "payout": 7488975378808,
+      "refund": 132421001270,
+      "effects_sha256": "69739b15f1508f6cbffd7dc9a5b86bc3d6f0132c098b450ad1be197fea11e373",
+      "trials": [
+        {
+          "charged": 400004690,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25555463
+        },
+        {
+          "charged": 609453848,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41881689
+        },
+        {
+          "charged": 629023198,
+          "cpu_cap": 650000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 47935581
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 128,
+      "calls": 166,
+      "visits": 750604
+    },
+    "weight-75": {
+      "cpu": 664593462,
+      "peak": 49868197,
+      "spent": 1004518486083,
+      "payout": 7488975378808,
+      "refund": 149819209577,
+      "effects_sha256": "5a76755f09744f04fc0c763d6da41a2d49400ee4f76c1c7b7aba1c809ba01bad",
+      "trials": [
+        {
+          "charged": 400000342,
+          "cpu_cap": 400000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 25429504
+        },
+        {
+          "charged": 629403951,
+          "cpu_cap": 800000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 41943040,
+          "peak": 41943047
+        },
+        {
+          "charged": 650000317,
+          "cpu_cap": 650000000,
+          "host_error": "Error(Budget, ExceededLimit)",
+          "memory_cap": 60000000,
+          "peak": 45682131
+        },
+        {
+          "charged": 664593462,
+          "cpu_cap": 710000000,
+          "host_error": null,
+          "memory_cap": 60000000,
+          "peak": 49868197
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 106,
+      "write_bytes": 114344,
+      "footprint": 134,
+      "calls": 166,
+      "visits": 794090
+    }
+  },
+  "combined": {
+    "wide": {
+      "cpu": 396645767,
+      "peak": 32640158,
+      "spent": 999999999957,
+      "payout": 7488975378808,
+      "refund": 154337695703,
+      "effects_sha256": "90fad76df69118a7f0f77fba4ac4473b32cc05365e384ac14380d6ab8559af92",
+      "trials": [
+        {
+          "charged": 396645767,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 32640158
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 166,
+      "visits": 416602
+    },
+    "forward": {
+      "cpu": 202966411,
+      "peak": 24065443,
+      "spent": 1000000000000,
+      "payout": 7488975378808,
+      "refund": 0,
+      "effects_sha256": "9181beb241b1deeef95b260a35517ef97d44c4f69d1347d86b60e0f613341adc",
+      "trials": [
+        {
+          "charged": 202966411,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 24065443
+        }
+      ],
+      "event_and_return_bytes": 14784,
+      "writes": 112,
+      "write_bytes": 123244,
+      "footprint": 142,
+      "calls": 144,
+      "visits": 214783
+    },
+    "fixed": {
+      "cpu": 192061221,
+      "peak": 19136988,
+      "spent": 1142794318703,
+      "payout": 7488975378808,
+      "refund": 11543376957,
+      "effects_sha256": "2358056804f8c8918488481c4d3b1f43ead9fa55fd8dd9cc7190f4c6f0679b31",
+      "trials": [
+        {
+          "charged": 192061221,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 19136988
+        }
+      ],
+      "event_and_return_bytes": 13160,
+      "writes": 69,
+      "write_bytes": 65900,
+      "footprint": 88,
+      "calls": 140,
+      "visits": 201413
+    },
+    "weight-25": {
+      "cpu": 339257784,
+      "peak": 29569395,
+      "spent": 1065265117687,
+      "payout": 7488975378808,
+      "refund": 89072577973,
+      "effects_sha256": "9e3693b73f931b0b4767ec2160cacd4f49f7dcc7538a4df9edd203748d2ee764",
+      "trials": [
+        {
+          "charged": 339257784,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 29569395
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 125,
+      "calls": 166,
+      "visits": 357311
+    },
+    "weight-50": {
+      "cpu": 345155913,
+      "peak": 29820550,
+      "spent": 1021916694390,
+      "payout": 7488975378808,
+      "refund": 132421001270,
+      "effects_sha256": "69739b15f1508f6cbffd7dc9a5b86bc3d6f0132c098b450ad1be197fea11e373",
+      "trials": [
+        {
+          "charged": 345155913,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 29820550
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 100,
+      "write_bytes": 104348,
+      "footprint": 128,
+      "calls": 166,
+      "visits": 363007
+    },
+    "weight-75": {
+      "cpu": 364200552,
+      "peak": 31058518,
+      "spent": 1004518486083,
+      "payout": 7488975378808,
+      "refund": 149819209577,
+      "effects_sha256": "5a76755f09744f04fc0c763d6da41a2d49400ee4f76c1c7b7aba1c809ba01bad",
+      "trials": [
+        {
+          "charged": 364200552,
+          "cpu_cap": 400000000,
+          "host_error": null,
+          "memory_cap": 41943040,
+          "peak": 31058518
+        }
+      ],
+      "event_and_return_bytes": 15028,
+      "writes": 106,
+      "write_bytes": 114344,
+      "footprint": 134,
+      "calls": 166,
+      "visits": 382343
+    }
+  }
+}

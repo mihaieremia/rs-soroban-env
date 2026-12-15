@@ -1,0 +1,1112 @@
+diff --git a/soroban-env-host/src/budget.rs b/soroban-env-host/src/budget.rs
+index 448397b0..1b216e9e 100644
+--- a/soroban-env-host/src/budget.rs
++++ b/soroban-env-host/src/budget.rs
+@@ -243,6 +243,7 @@ impl BudgetImpl {
+         self.mem_bytes.get_cost(ty, iterations, input)
+     }
+ 
++    #[inline(always)]
+     pub fn charge(
+         &mut self,
+         ty: ContractCostType,
+@@ -1401,6 +1402,7 @@ impl Budget {
+     /// the input. If the input is `None`, the model is assumed to be constant.
+     /// Otherwise it is a linear model.  The caller needs to ensure the input
+     /// passed is consistent with the inherent model underneath.
++    #[inline(always)]
+     pub fn charge(&self, ty: ContractCostType, input: Option<u64>) -> Result<(), HostError> {
+         self.0.try_borrow_mut_or_err()?.charge(ty, 1, input)
+     }
+diff --git a/soroban-env-host/src/budget/dimension.rs b/soroban-env-host/src/budget/dimension.rs
+index 65feb1cf..f5dabad4 100644
+--- a/soroban-env-host/src/budget/dimension.rs
++++ b/soroban-env-host/src/budget/dimension.rs
+@@ -161,6 +161,7 @@ impl BudgetDimension {
+         self.net_count = self.net_count.saturating_sub(amount);
+     }
+ 
++    #[inline(always)]
+     pub(crate) fn check_budget_limit(&self, is_shadow: IsShadowMode) -> Result<(), HostError> {
+         let over_limit = if is_shadow.0 {
+             self.shadow_net_count > self.shadow_limit
+@@ -181,6 +182,7 @@ impl BudgetDimension {
+     /// is `None`, the input is ignored and the model is treated as a constant
+     /// model, and amount charged is iterations * const_term.
+     /// Returns the amount charged.
++    #[inline(always)]
+     pub(crate) fn charge(
+         &mut self,
+         ty: ContractCostType,
+diff --git a/soroban-env-host/src/budget/model.rs b/soroban-env-host/src/budget/model.rs
+index 7afe519f..c6cddf0c 100644
+--- a/soroban-env-host/src/budget/model.rs
++++ b/soroban-env-host/src/budget/model.rs
+@@ -114,6 +114,7 @@ impl TryFrom<ContractCostParamEntry> for MeteredCostComponent {
+ }
+ 
+ impl HostCostModel for MeteredCostComponent {
++    #[inline(always)]
+     fn evaluate(&self, iterations: u64, input: Option<u64>) -> Result<u64, HostError> {
+         let const_term = self.const_term.saturating_mul(iterations);
+         match input {
+diff --git a/soroban-env-host/src/host.rs b/soroban-env-host/src/host.rs
+index 425a2a2e..06d6655f 100644
+--- a/soroban-env-host/src/host.rs
++++ b/soroban-env-host/src/host.rs
+@@ -6,7 +6,7 @@ use crate::{
+     budget::{AsBudget, Budget},
+     builtin_contracts::common_types::AddressExecutable,
+     events::{diagnostic::DiagnosticLevel, Events, InternalEventsBuffer},
+-    host_object::{ExecutableTag, HostMap, HostObject, HostVec, MuxedScAddress},
++    host_object::{ExecutableTag, HostMap, HostObject, HostVec, MuxedScAddress, ObjectPages},
+     impl_bignum_host_fns, impl_bls12_381_fr_arith_host_fns, impl_bn254_fr_arith_host_fns,
+     impl_wrapping_obj_from_num, impl_wrapping_obj_to_num,
+     num::*,
+@@ -98,7 +98,7 @@ struct HostImpl {
+     module_cache: RefCell<Option<ModuleCache>>,
+     source_account: RefCell<Option<AccountId>>,
+     ledger: RefCell<Option<LedgerInfo>>,
+-    objects: RefCell<Vec<HostObject>>,
++    objects: RefCell<ObjectPages<HostObject, usize>>,
+     storage: RefCell<Storage>,
+     context_stack: RefCell<Vec<Context>>,
+     // Note: budget is refcounted and is _not_ deep-cloned when you call HostImpl::deep_clone,
+@@ -234,7 +234,7 @@ impl_checked_borrow_helpers!(
+ );
+ impl_checked_borrow_helpers!(
+     objects,
+-    Vec<HostObject>,
++    ObjectPages<HostObject, usize>,
+     try_borrow_objects,
+     try_borrow_objects_mut
+ );
+@@ -649,6 +649,7 @@ impl Host {
+         self.0.budget.clone()
+     }
+ 
++    #[inline(always)]
+     pub fn charge_budget(&self, ty: ContractCostType, input: Option<u64>) -> Result<(), HostError> {
+         self.0.budget.charge(ty, input)
+     }
+diff --git a/soroban-env-host/src/host/data_helper.rs b/soroban-env-host/src/host/data_helper.rs
+index 0ac2d67d..efe1a0df 100644
+--- a/soroban-env-host/src/host/data_helper.rs
++++ b/soroban-env-host/src/host/data_helper.rs
+@@ -97,9 +97,16 @@ impl Host {
+         &self,
+         entry: &LedgerEntry,
+     ) -> Result<ScContractInstance, HostError> {
++        self.borrow_contract_instance(entry)?.metered_clone(self)
++    }
++
++    fn borrow_contract_instance<'a>(
++        &self,
++        entry: &'a LedgerEntry,
++    ) -> Result<&'a ScContractInstance, HostError> {
+         match &entry.data {
+             LedgerEntryData::ContractData(e) => match &e.val {
+-                ScVal::ContractInstance(instance) => instance.metered_clone(self),
++                ScVal::ContractInstance(instance) => Ok(instance),
+                 _ => Err(self.err(
+                     ScErrorType::Storage,
+                     ScErrorCode::InternalError,
+@@ -343,12 +350,10 @@ impl Host {
+         threshold: u32,
+         extend_to: u32,
+     ) -> Result<(), HostError> {
+-        match self
+-            .retrieve_contract_instance_from_storage(&instance_key)?
+-            .executable
+-        {
++        let entry = self.with_mut_storage(|s| s.get(&instance_key, self, None))?;
++        match &self.borrow_contract_instance(&entry)?.executable {
+             ContractExecutable::Wasm(wasm_hash) => {
+-                let key = self.contract_code_ledger_key(&wasm_hash)?;
++                let key = self.contract_code_ledger_key(wasm_hash)?;
+                 self.try_borrow_storage_mut()?
+                     .extend_ttl(self, key, threshold, extend_to, None)?;
+             }
+@@ -356,10 +361,10 @@ impl Host {
+                 // Extend both the executable reference entry (in the owner
+                 // contract's storage) and the referenced Wasm code entry, so
+                 // that the contract stays both resolvable and executable.
+-                let ref_key = self.executable_ref_ledger_key(&external_ref)?;
++                let ref_key = self.executable_ref_ledger_key(external_ref)?;
+                 self.try_borrow_storage_mut()?
+                     .extend_ttl(self, ref_key, threshold, extend_to, None)?;
+-                let wasm_hash = self.resolve_external_ref_wasm_hash(&external_ref)?;
++                let wasm_hash = self.resolve_external_ref_wasm_hash(external_ref)?;
+                 let code_key = self.contract_code_ledger_key(&wasm_hash)?;
+                 self.try_borrow_storage_mut()?
+                     .extend_ttl(self, code_key, threshold, extend_to, None)?;
+@@ -392,12 +397,10 @@ impl Host {
+         min_extension: u32,
+         max_extension: u32,
+     ) -> Result<(), HostError> {
+-        match self
+-            .retrieve_contract_instance_from_storage(instance_key)?
+-            .executable
+-        {
++        let entry = self.with_mut_storage(|s| s.get(instance_key, self, None))?;
++        match &self.borrow_contract_instance(&entry)?.executable {
+             ContractExecutable::Wasm(wasm_hash) => {
+-                let key = self.contract_code_ledger_key(&wasm_hash)?;
++                let key = self.contract_code_ledger_key(wasm_hash)?;
+                 self.try_borrow_storage_mut()?.extend_ttl_v2(
+                     self,
+                     key,
+@@ -410,7 +413,7 @@ impl Host {
+             ContractExecutable::ExternalRef(external_ref) => {
+                 // The 'code' scope extends both the executable reference entry
+                 // and the referenced Wasm code entry for external-ref contracts.
+-                let ref_key = self.executable_ref_ledger_key(&external_ref)?;
++                let ref_key = self.executable_ref_ledger_key(external_ref)?;
+                 self.try_borrow_storage_mut()?.extend_ttl_v2(
+                     self,
+                     ref_key,
+@@ -419,7 +422,7 @@ impl Host {
+                     max_extension,
+                     None,
+                 )?;
+-                let wasm_hash = self.resolve_external_ref_wasm_hash(&external_ref)?;
++                let wasm_hash = self.resolve_external_ref_wasm_hash(external_ref)?;
+                 let code_key = self.contract_code_ledger_key(&wasm_hash)?;
+                 self.try_borrow_storage_mut()?.extend_ttl_v2(
+                     self,
+diff --git a/soroban-env-host/src/host/frame.rs b/soroban-env-host/src/host/frame.rs
+index a87a86fa..10589827 100644
+--- a/soroban-env-host/src/host/frame.rs
++++ b/soroban-env-host/src/host/frame.rs
+@@ -147,7 +147,7 @@ pub(crate) enum Frame {
+         fn_name: Symbol,
+         args: Vec<Val>,
+         instance: ScContractInstance,
+-        relative_objects: Vec<Object>,
++        relative_objects: crate::host_object::ObjectPages<Object>,
+     },
+     HostFunction(HostFunctionType),
+     StellarAssetContract(ContractId, Symbol, Vec<Val>, ScContractInstance),
+@@ -378,7 +378,7 @@ impl Host {
+         f: F,
+     ) -> Result<U, HostError>
+     where
+-        F: FnOnce(&mut Vec<Object>) -> Result<U, HostError>,
++        F: FnOnce(&mut crate::host_object::ObjectPages<Object>) -> Result<U, HostError>,
+     {
+         self.with_current_context_mut(|ctx| {
+             if let Frame::ContractVM {
+@@ -964,7 +964,7 @@ impl Host {
+         let caller_mark = self.current_frame_linear_mem_charged()?;
+         let vm = self.instantiate_vm(contract_id, wasm_hash)?;
+         let vm_linear_mem = self.reclaim_frame_linear_mem_since(caller_mark)?;
+-        let relative_objects = Vec::new();
++        let relative_objects = Default::default();
+         self.with_frame_and_initial_mem_charge(
+             vm_linear_mem,
+             Frame::ContractVM {
+diff --git a/soroban-env-host/src/host/invocation_metering.rs b/soroban-env-host/src/host/invocation_metering.rs
+index d3c2c2e8..a992edb2 100644
+--- a/soroban-env-host/src/host/invocation_metering.rs
++++ b/soroban-env-host/src/host/invocation_metering.rs
+@@ -1102,8 +1102,8 @@ mod test {
+         // contract), so 2 writes/bumps are expected.
+         expect![[r#"
+             InvocationResources {
+-                instructions: 4146842,
+-                mem_bytes: 2868943,
++                instructions: 4145481,
++                mem_bytes: 2872535,
+                 disk_read_entries: 0,
+                 memory_read_entries: 2,
+                 write_entries: 2,
+@@ -1120,8 +1120,8 @@ mod test {
+             DetailedInvocationResources {
+                 invocation: CreateContractEntryPoint,
+                 resources: SubInvocationResources {
+-                    instructions: 4146842,
+-                    mem_bytes: 2868943,
++                    instructions: 4145481,
++                    mem_bytes: 2872535,
+                     disk_read_entries: 0,
+                     memory_read_entries: 2,
+                     write_entries: 2,
+@@ -1156,8 +1156,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 311545,
+-                mem_bytes: 1139098,
++                instructions: 311153,
++                mem_bytes: 1139018,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1183,8 +1183,8 @@ mod test {
+                     ),
+                 ),
+                 resources: SubInvocationResources {
+-                    instructions: 311545,
+-                    mem_bytes: 1139098,
++                    instructions: 311153,
++                    mem_bytes: 1139018,
+                     disk_read_entries: 0,
+                     memory_read_entries: 3,
+                     write_entries: 0,
+@@ -1217,8 +1217,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 315596,
+-                mem_bytes: 1139641,
++                instructions: 315204,
++                mem_bytes: 1139561,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 1,
+@@ -1243,8 +1243,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 310844,
+-                mem_bytes: 1138946,
++                instructions: 310452,
++                mem_bytes: 1138866,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1269,8 +1269,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 317507,
+-                mem_bytes: 1139997,
++                instructions: 317115,
++                mem_bytes: 1139917,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 1,
+@@ -1295,8 +1295,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 311357,
+-                mem_bytes: 1139014,
++                instructions: 310965,
++                mem_bytes: 1138934,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1321,8 +1321,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 312582,
+-                mem_bytes: 1139366,
++                instructions: 312190,
++                mem_bytes: 1139286,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1347,8 +1347,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 312984,
+-                mem_bytes: 1139366,
++                instructions: 312592,
++                mem_bytes: 1139286,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1373,8 +1373,8 @@ mod test {
+         assert!(res.is_err());
+         expect![[r#"
+             InvocationResources {
+-                instructions: 312421,
+-                mem_bytes: 1139434,
++                instructions: 312029,
++                mem_bytes: 1139354,
+                 disk_read_entries: 0,
+                 memory_read_entries: 3,
+                 write_entries: 0,
+@@ -1406,8 +1406,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 315442,
+-                mem_bytes: 1139901,
++                instructions: 315050,
++                mem_bytes: 1139821,
+                 disk_read_entries: 2,
+                 memory_read_entries: 1,
+                 write_entries: 2,
+@@ -1438,8 +1438,8 @@ mod test {
+             .unwrap();
+         expect![[r#"
+             InvocationResources {
+-                instructions: 317979,
+-                mem_bytes: 1140348,
++                instructions: 317587,
++                mem_bytes: 1140268,
+                 disk_read_entries: 3,
+                 memory_read_entries: 0,
+                 write_entries: 3,
+diff --git a/soroban-env-host/src/host/num.rs b/soroban-env-host/src/host/num.rs
+index d35ea692..307c630b 100644
+--- a/soroban-env-host/src/host/num.rs
++++ b/soroban-env-host/src/host/num.rs
+@@ -18,14 +18,58 @@ macro_rules! impl_wrapping_obj_to_num {
+ 
+ #[macro_export]
+ macro_rules! impl_bignum_host_fns {
++    // Exponents and shift counts are inline u32s. For object operands,
++    // avoid the generic conversion that reads four 64-bit pieces through Env.
++    (@read $host:ident, $val:ident, $num:ty, checked_pow) => { u32::from($val) };
++    (@read $host:ident, $val:ident, $num:ty, checked_shl) => { u32::from($val) };
++    (@read $host:ident, $val:ident, $num:ty, checked_shr) => { u32::from($val) };
++    (@read $host:ident, $val:ident, $num:ty $(, $method:ident)?) => {
++        if $val.to_val().is_object() {
++            $host.visit_obj($val.try_into()?, |n: &$num| Ok(*n))?
++        } else {
++            $val.to_val().try_into_val($host)?
++        }
++    };
++    // Meter every comparison, including misses. Signed operations and powers
++    // use checked arithmetic. A zero divisor never satisfies lhs < rhs.
++    (@shortcut U256, checked_div, $cost:ident, $h:ident, $x:ident, $y:ident) => {
++        ($h.compare(&$x, &$y)? == Ordering::Less).then_some(U256::ZERO)
++    };
++    (@shortcut U256, checked_rem_euclid, $cost:ident, $h:ident, $x:ident, $y:ident) => {
++        ($h.compare(&$x, &$y)? == Ordering::Less).then_some($x)
++    };
++    (@shortcut U256, checked_add, $cost:ident, $h:ident, $x:ident, $y:ident) => {
++        if $h.compare(&$x, &U256::ZERO)? == Ordering::Equal {
++            Some($y)
++        } else {
++            ($h.compare(&$y, &U256::ZERO)? == Ordering::Equal).then_some($x)
++        }
++    };
++    (@shortcut U256, checked_sub, $cost:ident, $h:ident, $x:ident, $y:ident) => {
++        ($h.compare(&$y, &U256::ZERO)? == Ordering::Equal).then_some($x)
++    };
++    (@shortcut U256, checked_mul, $cost:ident, $h:ident, $x:ident, $y:ident) => {
++        ($h.compare(&$x, &U256::ZERO)? == Ordering::Equal ||
++         $h.compare(&$y, &U256::ZERO)? == Ordering::Equal).then_some(U256::ZERO)
++    };
++    (@shortcut U256, $op:ident, Int256Shift, $h:ident, $x:ident, $y:ident) => {
++        ($h.compare(&$x, &U256::ZERO)? == Ordering::Equal &&
++         $h.compare(&$y, &256u32)? == Ordering::Less).then_some(U256::ZERO)
++    };
++    (@shortcut $num:ident, $op:ident, $cost:ident, $h:ident, $x:ident, $y:ident) => { None };
+     (@core $host: ident, $lhs_val: ident, $rhs_val: ident, $maybe_res: ident,
+-           $method: ident, $num: ty, $cost: ident) => {
+-        $host.charge_budget(ContractCostType::$cost, None)?;
+-        let lhs: $num = $lhs_val.to_val().try_into_val($host)?;
+-        let rhs = $rhs_val.to_val().try_into_val($host)?;
+-        $maybe_res = lhs.$method(rhs);
++           $method: ident, $num: ident, $cost: ident) => {
++        let lhs: $num = impl_bignum_host_fns!(@read $host, $lhs_val, $num);
++        let rhs = impl_bignum_host_fns!(@read $host, $rhs_val, $num, $method);
++        $maybe_res = match impl_bignum_host_fns!(@shortcut $num, $method, $cost, $host, lhs, rhs) {
++            Some(value) => Some(value),
++            None => {
++                $host.charge_budget(ContractCostType::$cost, None)?;
++                lhs.$method(rhs)
++            }
++        };
+     };
+-    ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident) => {
++    ($host_fn: ident, $method: ident, $num: ident, $valty: ty, $operand_valty: ty, $cost: ident) => {
+         fn $host_fn(
+             &self,
+             _vmcaller: &mut VmCaller<Self::VmUserState>,
+@@ -47,7 +91,7 @@ macro_rules! impl_bignum_host_fns {
+             Ok(res.try_into_val(host)?)
+         }
+     };
+-    ($host_fn: ident, $method: ident, $num: ty, $valty: ty, $operand_valty: ty, $cost: ident, checked) => {
++    ($host_fn: ident, $method: ident, $num: ident, $valty: ty, $operand_valty: ty, $cost: ident, checked) => {
+         fn $host_fn(
+             &self,
+             _vmcaller: &mut VmCaller<Self::VmUserState>,
+diff --git a/soroban-env-host/src/host_object.rs b/soroban-env-host/src/host_object.rs
+index b7c79190..d54f8d73 100644
+--- a/soroban-env-host/src/host_object.rs
++++ b/soroban-env-host/src/host_object.rs
+@@ -371,6 +371,63 @@ pub fn index_to_handle(host: &Host, index: usize, relative: bool) -> Result<u32,
+     Err(host.err_arith_overflow())
+ }
+ 
++// Bill fixed-size pages before allocation.
++// Charging must depend only on logical length, never on allocator capacity.
++#[derive(Clone)]
++pub(crate) struct ObjectPages<T, Shadow = ()> {
++    shadow_count: Shadow,
++    pages: Vec<Vec<T>>,
++}
++
++// Frame traces hash the logical sequence, independent of page boundaries.
++impl std::hash::Hash for ObjectPages<Object> {
++    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
++        self.len().hash(state);
++        for obj in self.iter() {
++            obj.hash(state);
++        }
++    }
++}
++
++impl<T, S: Default> Default for ObjectPages<T, S> {
++    fn default() -> Self {
++        Self {
++            shadow_count: S::default(),
++            pages: Vec::new(),
++        }
++    }
++}
++
++impl<T: crate::host::declared_size::DeclaredSizeForMetering, S> ObjectPages<T, S> {
++    const PAGE: usize = 64;
++    pub(crate) fn len(&self) -> usize {
++        self.pages
++            .last()
++            .map_or(0, |p| (self.pages.len() - 1) * Self::PAGE + p.len())
++    }
++    fn get(&self, index: usize) -> Option<&T> {
++        self.pages.get(index / Self::PAGE)?.get(index % Self::PAGE)
++    }
++    pub(crate) fn iter(&self) -> impl Iterator<Item = &T> {
++        self.pages.iter().flatten()
++    }
++    fn push(&mut self, value: T, host: &Host, logical_index: usize) -> Result<(), HostError> {
++        metered_clone::charge_shallow_copy::<T>(1, host)?;
++        if logical_index.is_multiple_of(Self::PAGE) {
++            metered_clone::charge_heap_alloc::<Vec<T>>(1, host)?;
++            metered_clone::charge_heap_alloc::<T>(Self::PAGE as u64, host)?;
++        }
++        if let Some(page) = self.pages.last_mut().filter(|p| p.len() < Self::PAGE) {
++            page.push(value);
++        } else {
++            let mut page = Vec::with_capacity(Self::PAGE);
++            page.push(value);
++            self.pages.push(page);
++        }
++        Ok(())
++    }
++}
++
+ impl Host {
+     pub(crate) fn relative_to_absolute(&self, val: Val) -> Result<Val, HostError> {
+         if let Ok(obj) = Object::try_from(val) {
+@@ -440,10 +497,9 @@ impl Host {
+                 ))
+             } else {
+                 // Push a new entry into the relative-objects vector.
+-                metered_clone::charge_heap_alloc::<Object>(1, self)?;
+                 let index = self.with_current_frame_relative_object_table(|table| {
+                     let index = table.len();
+-                    table.push(obj);
++                    table.push(obj, self, index)?;
+                     Ok(index)
+                 })?;
+                 let handle = index_to_handle(self, index, true)?;
+@@ -463,10 +519,18 @@ impl Host {
+         let _span = tracy_span!("add host object");
+         let index = self.try_borrow_objects()?.len();
+         let handle = index_to_handle(self, index, false)?;
+-        // charge for the new host object, which is just the amortized cost of a
+-        // single `HostObject` allocation
+-        metered_clone::charge_heap_alloc::<HostObject>(1, self)?;
+-        self.try_borrow_objects_mut()?.push(HOT::inject(hot, self)?);
++        let obj = HOT::inject(hot, self)?;
++        // Diagnostics may create objects while a recoverable error is
++        // being reported. Bill the two logical sequences independently.
++        // ceil(n/P) + ceil(m/P) always covers ceil((n+m)/P) physical pages.
++        let mut objects = self.try_borrow_objects_mut()?;
++        let shadow = objects.shadow_count;
++        if self.budget_ref().is_in_shadow_mode()? {
++            objects.push(obj, self, shadow)?;
++            objects.shadow_count += 1;
++        } else {
++            objects.push(obj, self, index - shadow)?;
++        }
+         Ok(HOT::new_from_handle(handle))
+     }
+ 
+@@ -540,3 +604,40 @@ impl Host {
+         })
+     }
+ }
++
++#[cfg(test)]
++mod page_tests {
++    use super::*;
++    #[test]
++    fn diagnostic_allocations_do_not_shift_page_charges() -> Result<(), HostError> {
++        let control = Host::default();
++        let debug = Host::default();
++        for i in 0..195u64 {
++            if matches!(i, 0 | 15 | 63 | 127 | 130) {
++                debug.budget_ref().with_shadow_mode(|| {
++                    for j in 0..21u64 {
++                        debug.add_host_object(j)?;
++                    }
++                    Ok(())
++                });
++            }
++            for host in [&control, &debug] {
++                let obj = host.add_host_object(i)?;
++                host.visit_obj(obj, |n: &u64| {
++                    assert_eq!(*n, i);
++                    Ok(())
++                })?;
++            }
++            assert_eq!(
++                control.budget_ref().get_cpu_insns_consumed()?,
++                debug.budget_ref().get_cpu_insns_consumed()?
++            );
++            assert_eq!(
++                control.budget_ref().get_mem_bytes_consumed()?,
++                debug.budget_ref().get_mem_bytes_consumed()?
++            );
++        }
++        assert_eq!(debug.try_borrow_objects()?.shadow_count, 105);
++        Ok(())
++    }
++}
+diff --git a/soroban-env-host/src/test/auth.rs b/soroban-env-host/src/test/auth.rs
+index ee9debc1..9e26e9b0 100644
+--- a/soroban-env-host/src/test/auth.rs
++++ b/soroban-env-host/src/test/auth.rs
+@@ -1014,8 +1014,8 @@ fn test_two_authorized_trees() {
+                 ),
+             ),
+             resources: SubInvocationResources {
+-                instructions: 4202155,
+-                mem_bytes: 4059459,
++                instructions: 4156771,
++                mem_bytes: 4061355,
+                 disk_read_entries: 1,
+                 memory_read_entries: 8,
+                 write_entries: 2,
+@@ -1040,8 +1040,8 @@ fn test_two_authorized_trees() {
+                         ),
+                     ),
+                     resources: SubInvocationResources {
+-                        instructions: 1909347,
+-                        mem_bytes: 2537133,
++                        instructions: 1889808,
++                        mem_bytes: 2536125,
+                         disk_read_entries: 1,
+                         memory_read_entries: 4,
+                         write_entries: 1,
+@@ -1066,8 +1066,8 @@ fn test_two_authorized_trees() {
+                                 ),
+                             ),
+                             resources: SubInvocationResources {
+-                                instructions: 357060,
+-                                mem_bytes: 1212369,
++                                instructions: 354467,
++                                mem_bytes: 1212609,
+                                 disk_read_entries: 0,
+                                 memory_read_entries: 1,
+                                 write_entries: 0,
+@@ -1093,8 +1093,8 @@ fn test_two_authorized_trees() {
+                                 ),
+                             ),
+                             resources: SubInvocationResources {
+-                                instructions: 356729,
+-                                mem_bytes: 98858,
++                                instructions: 354136,
++                                mem_bytes: 98794,
+                                 disk_read_entries: 0,
+                                 memory_read_entries: 1,
+                                 write_entries: 0,
+@@ -1122,8 +1122,8 @@ fn test_two_authorized_trees() {
+                         ),
+                     ),
+                     resources: SubInvocationResources {
+-                        instructions: 1910479,
+-                        mem_bytes: 309636,
++                        instructions: 1892323,
++                        mem_bytes: 312476,
+                         disk_read_entries: 0,
+                         memory_read_entries: 2,
+                         write_entries: 1,
+@@ -1148,8 +1148,8 @@ fn test_two_authorized_trees() {
+                                 ),
+                             ),
+                             resources: SubInvocationResources {
+-                                instructions: 358249,
+-                                mem_bytes: 210901,
++                                instructions: 357039,
++                                mem_bytes: 213805,
+                                 disk_read_entries: 0,
+                                 memory_read_entries: 1,
+                                 write_entries: 0,
+@@ -1175,8 +1175,8 @@ fn test_two_authorized_trees() {
+                                 ),
+                             ),
+                             resources: SubInvocationResources {
+-                                instructions: 356651,
+-                                mem_bytes: 98735,
++                                instructions: 354058,
++                                mem_bytes: 98671,
+                                 disk_read_entries: 0,
+                                 memory_read_entries: 0,
+                                 write_entries: 0,
+@@ -2496,8 +2496,8 @@ fn test_require_auth_within_check_auth() {
+                 ),
+             ),
+             resources: SubInvocationResources {
+-                instructions: 1756601,
+-                mem_bytes: 3628837,
++                instructions: 1743726,
++                mem_bytes: 3627957,
+                 disk_read_entries: 1,
+                 memory_read_entries: 10,
+                 write_entries: 3,
+@@ -2522,8 +2522,8 @@ fn test_require_auth_within_check_auth() {
+                         ),
+                     ),
+                     resources: SubInvocationResources {
+-                        instructions: 1378238,
+-                        mem_bytes: 2411381,
++                        instructions: 1367956,
++                        mem_bytes: 2410597,
+                         disk_read_entries: 1,
+                         memory_read_entries: 7,
+                         write_entries: 2,
+@@ -2548,8 +2548,8 @@ fn test_require_auth_within_check_auth() {
+                                 ),
+                             ),
+                             resources: SubInvocationResources {
+-                                instructions: 1066533,
+-                                mem_bytes: 1206994,
++                                instructions: 1061588,
++                                mem_bytes: 1206642,
+                                 disk_read_entries: 1,
+                                 memory_read_entries: 3,
+                                 write_entries: 1,
+diff --git a/soroban-env-host/src/test/budget_metering.rs b/soroban-env-host/src/test/budget_metering.rs
+index ec4fabb2..b5f35a6d 100644
+--- a/soroban-env-host/src/test/budget_metering.rs
++++ b/soroban-env-host/src/test/budget_metering.rs
+@@ -45,17 +45,19 @@ fn xdr_object_conversion() -> Result<(), HostError> {
+     )?;
+     host.to_host_val(&ScVal::Map(Some(scmap)))?;
+     host.with_budget(|budget| {
+-        // 3 iterations:
++        // 4 iterations:
++        // - 1 for the copy into the allocated object page
+         // - 1 for the vec cpy
+         // - 1 for the bulk bytes cpy
+         // - 1 for Vec -> MeteredOrdMap element scan
+-        assert_eq!(budget.get_tracker(ContractCostType::MemCpy)?.iterations, 3);
+-        // 120 bytes in total:
++        assert_eq!(budget.get_tracker(ContractCostType::MemCpy)?.iterations, 4);
++        // 184 bytes in total:
++        // - 64 bytes for the object slot
+         // - 72 bytes copied for the ScVal->Val conversion: 24 (Vec bytes) + 2 (map entries) x (8 (padding bytes) + 8 (key bytes) + 8 (val bytes))
+         // - 48 bytes for element scan: 2 elements * 24 bytes per element (8 padding bytes + 8 key bytes + 8 val bytes)
+         assert_eq!(
+             budget.get_tracker(ContractCostType::MemCpy)?.inputs,
+-            Some(120)
++            Some(184)
+         );
+         Ok(())
+     })?;
+@@ -128,7 +130,7 @@ fn test_vm_fuel_metering() -> Result<(), HostError> {
+     })?;
+     assert_eq!(
+         (cpu_count, cpu_consumed, wasm_mem_alloc, mem_consumed),
+-        (4005, 24030, 65536, 73686)
++        (4005, 24030, 65536, 73622)
+     );
+ 
+     // giving it the exact required amount will succeed
+diff --git a/soroban-env-host/src/test/bytes.rs b/soroban-env-host/src/test/bytes.rs
+index 98f9d362..4d80c1d2 100644
+--- a/soroban-env-host/src/test/bytes.rs
++++ b/soroban-env-host/src/test/bytes.rs
+@@ -1,8 +1,6 @@
+ use crate::Symbol;
+ use crate::{
+     budget::AsBudget,
+-    host::declared_size::DeclaredSizeForMetering,
+-    host_object::HostObject,
+     testutils::wasm,
+     xdr::{
+         AccountId, ClaimableBalanceId, ContractCostType, ContractId, Hash, MuxedEd25519Account,
+@@ -572,8 +570,7 @@ fn mem_inputs_charged<T>(host: &Host, f: impl FnOnce() -> T) -> Result<(T, u64,
+ fn bytes_copy_from_slice_resizes_and_overwrites() -> Result<(), HostError> {
+     let host = Host::default();
+     let obj = host.bytes_new_from_slice(&[1, 2, 3, 4])?;
+-    // Every copy allocates a new host object, plus the bytes it holds.
+-    let object_alloc = <HostObject as DeclaredSizeForMetering>::DECLARED_SIZE;
++    // The first object prepaid the page. These copies only allocate the payload.
+     let bytes_to_vec = |obj: BytesObject| -> Result<Vec<u8>, HostError> {
+         let len: u32 = host.bytes_len(obj)?.into();
+         let mut buf = vec![0; len as usize];
+@@ -587,20 +584,11 @@ fn bytes_copy_from_slice_resizes_and_overwrites() -> Result<(), HostError> {
+     };
+ 
+     // Overwrite inside the object: no growth.
+-    assert_eq!(
+-        copy_from_slice(1, &[9, 9])?,
+-        (vec![1, 9, 9, 4], object_alloc + 4)
+-    );
++    assert_eq!(copy_from_slice(1, &[9, 9])?, (vec![1, 9, 9, 4], 4));
+     // Write across the end: the object grows by two bytes.
+-    assert_eq!(
+-        copy_from_slice(3, &[7, 8, 9])?,
+-        (vec![1, 2, 3, 7, 8, 9], object_alloc + 6)
+-    );
++    assert_eq!(copy_from_slice(3, &[7, 8, 9])?, (vec![1, 2, 3, 7, 8, 9], 6));
+     // Write past the end: the gap is zero-filled.
+-    assert_eq!(
+-        copy_from_slice(6, &[5])?,
+-        (vec![1, 2, 3, 4, 0, 0, 5], object_alloc + 7)
+-    );
++    assert_eq!(copy_from_slice(6, &[5])?, (vec![1, 2, 3, 4, 0, 0, 5], 7));
+     // A position and length that overflow u32 are rejected.
+     assert!(HostError::result_matches_err(
+         host.bytes_copy_from_slice(obj, u32::MAX.into(), &[1]),
+diff --git a/soroban-env-host/src/test/e2e_tests.rs b/soroban-env-host/src/test/e2e_tests.rs
+index 0a7b7c4c..66842a26 100644
+--- a/soroban-env-host/src/test/e2e_tests.rs
++++ b/soroban-env-host/src/test/e2e_tests.rs
+@@ -880,7 +880,7 @@ fn test_wasm_upload_success_in_recording_mode() {
+         }]
+     );
+     assert!(res.auth.is_empty());
+-    expect!["1528075"].assert_eq(&res.resources.instructions.to_string());
++    expect!["1529066"].assert_eq(&res.resources.instructions.to_string());
+     expect!["684"].assert_eq(&res.resources.write_bytes.to_string());
+     assert_eq!(
+         res.resources,
+@@ -1496,7 +1496,7 @@ fn test_create_contract_success_in_recording_mode() {
+         ]
+     );
+     assert_eq!(res.auth, vec![cd.auth_entry]);
+-    expect!["285014"].assert_eq(&res.resources.instructions.to_string());
++    expect!["284437"].assert_eq(&res.resources.instructions.to_string());
+     expect!["104"].assert_eq(&res.resources.write_bytes.to_string());
+     assert_eq!(
+         res.resources,
+@@ -1634,7 +1634,7 @@ fn test_create_contract_success_in_recording_mode_with_custom_account() {
+         ]
+     );
+     assert_eq!(res.auth, vec![cd.auth_entry]);
+-    expect!["469852"].assert_eq(&res.resources.instructions.to_string());
++    expect!["468883"].assert_eq(&res.resources.instructions.to_string());
+     expect!["176"].assert_eq(&res.resources.write_bytes.to_string());
+     assert_eq!(
+         res.resources,
+@@ -1704,7 +1704,7 @@ fn test_create_contract_success_in_recording_mode_with_enforced_auth() {
+         ]
+     );
+     assert_eq!(res.auth, vec![cd.auth_entry]);
+-    expect!["286564"].assert_eq(&res.resources.instructions.to_string());
++    expect!["286379"].assert_eq(&res.resources.instructions.to_string());
+     expect!["104"].assert_eq(&res.resources.write_bytes.to_string());
+     assert_eq!(
+         res.resources,
+@@ -2143,7 +2143,7 @@ fn test_invoke_contract_with_storage_ops_success_in_recording_mode() {
+         ]
+     );
+     assert!(res.restored_rw_entry_ids.is_empty());
+-    expect!["389804"].assert_eq(&res.resources.instructions.to_string());
++    expect!["389770"].assert_eq(&res.resources.instructions.to_string());
+     expect!["80"].assert_eq(&res.resources.write_bytes.to_string());
+     assert_eq!(
+         res.resources,
+@@ -2210,7 +2210,7 @@ fn test_invoke_contract_with_storage_ops_success_in_recording_mode() {
+             wasm_entry_change.clone()
+         ]
+     );
+-    expect!["381571"].assert_eq(&extend_res.resources.instructions.to_string());
++    expect!["382170"].assert_eq(&extend_res.resources.instructions.to_string());
+     assert_eq!(
+         extend_res.resources,
+         SorobanResources {
+@@ -2516,7 +2516,7 @@ fn test_auto_restore_with_extension_in_recording_mode() {
+         ]
+     );
+ 
+-    expect!["1047489"].assert_eq(&res.resources.instructions.to_string());
++    expect!["1048088"].assert_eq(&res.resources.instructions.to_string());
+     assert_eq!(
+         res.resources,
+         SorobanResources {
+@@ -2659,7 +2659,7 @@ fn test_auto_restore_with_overwrite_in_recording_mode() {
+         ]
+     );
+ 
+-    expect!["404423"].assert_eq(&res.resources.instructions.to_string());
++    expect!["404389"].assert_eq(&res.resources.instructions.to_string());
+     assert_eq!(
+         res.resources,
+         SorobanResources {
+@@ -2799,7 +2799,7 @@ fn test_auto_restore_with_new_entry_in_recording_mode() {
+         ]
+     );
+     let wasm_entry_size = cd.wasm_entry.to_xdr(Limits::none()).unwrap().len() as u32;
+-    expect!["1045762"].assert_eq(&res.resources.instructions.to_string());
++    expect!["1045728"].assert_eq(&res.resources.instructions.to_string());
+     assert_eq!(
+         res.resources,
+         SorobanResources {
+@@ -2936,7 +2936,7 @@ fn test_auto_restore_with_expired_temp_entry_in_recording_mode() {
+         ]
+     );
+ 
+-    expect!["1037005"].assert_eq(&res.resources.instructions.to_string());
++    expect!["1037604"].assert_eq(&res.resources.instructions.to_string());
+     assert_eq!(
+         res.resources,
+         SorobanResources {
+@@ -3059,7 +3059,7 @@ fn test_auto_restore_with_recreated_temp_entry_in_recording_mode() {
+         ]
+     );
+ 
+-    expect!["1039655"].assert_eq(&res.resources.instructions.to_string());
++    expect!["1040254"].assert_eq(&res.resources.instructions.to_string());
+     assert_eq!(
+         res.resources,
+         SorobanResources {
+diff --git a/soroban-env-host/src/test/hostile.rs b/soroban-env-host/src/test/hostile.rs
+index e6571e6b..fe193948 100644
+--- a/soroban-env-host/src/test/hostile.rs
++++ b/soroban-env-host/src/test/hostile.rs
+@@ -545,13 +545,13 @@ fn excessive_logging() -> Result<(), HostError> {
+         let actual = format!("{}", host.as_budget());
+         expect![[r#"
+             =================================================================
+-            Cpu limit: 2000000; used: 211132
+-            Mem limit: 500000; used: 168057
++            Cpu limit: 2000000; used: 210348
++            Mem limit: 500000; used: 167897
+             =================================================================
+             CostType                           cpu_insns      mem_bytes      
+             WasmInsnExec                       300            0              
+-            MemAlloc                           15758          67312          
+-            MemCpy                             1939           0              
++            MemAlloc                           14874          67152          
++            MemCpy                             2039           0              
+             MemCmp                             284            0              
+             DispatchHostFunction               295            0              
+             VisitObject                        240            0              
+diff --git a/soroban-env-host/src/test/lifecycle.rs b/soroban-env-host/src/test/lifecycle.rs
+index 32c026ed..9ffa7f47 100644
+--- a/soroban-env-host/src/test/lifecycle.rs
++++ b/soroban-env-host/src/test/lifecycle.rs
+@@ -1835,8 +1835,8 @@ mod cap_58_constructor {
+                     DetailedInvocationResources {
+                         invocation: CreateContractEntryPoint,
+                         resources: SubInvocationResources {
+-                            instructions: 885209,
+-                            mem_bytes: 3477276,
++                            instructions: 881983,
++                            mem_bytes: 3477676,
+                             disk_read_entries: 0,
+                             memory_read_entries: 6,
+                             write_entries: 3,
+@@ -1861,8 +1861,8 @@ mod cap_58_constructor {
+                                     ),
+                                 ),
+                                 resources: SubInvocationResources {
+-                                    instructions: 620149,
+-                                    mem_bytes: 2342219,
++                                    instructions: 619275,
++                                    mem_bytes: 2343019,
+                                     disk_read_entries: 0,
+                                     memory_read_entries: 4,
+                                     write_entries: 2,
+@@ -1887,8 +1887,8 @@ mod cap_58_constructor {
+                                             ),
+                                         ),
+                                         resources: SubInvocationResources {
+-                                            instructions: 343521,
+-                                            mem_bytes: 1211474,
++                                            instructions: 343672,
++                                            mem_bytes: 1211938,
+                                             disk_read_entries: 0,
+                                             memory_read_entries: 2,
+                                             write_entries: 0,
+@@ -1993,8 +1993,8 @@ mod cap_58_constructor {
+                             ),
+                         ),
+                         resources: SubInvocationResources {
+-                            instructions: 2395098,
+-                            mem_bytes: 4785508,
++                            instructions: 2375167,
++                            mem_bytes: 4784260,
+                             disk_read_entries: 0,
+                             memory_read_entries: 8,
+                             write_entries: 3,
+@@ -2019,8 +2019,8 @@ mod cap_58_constructor {
+                                     ),
+                                 ),
+                                 resources: SubInvocationResources {
+-                                    instructions: 910752,
+-                                    mem_bytes: 2390878,
++                                    instructions: 909878,
++                                    mem_bytes: 2391678,
+                                     disk_read_entries: 0,
+                                     memory_read_entries: 4,
+                                     write_entries: 2,
+@@ -2045,8 +2045,8 @@ mod cap_58_constructor {
+                                             ),
+                                         ),
+                                         resources: SubInvocationResources {
+-                                            instructions: 344955,
+-                                            mem_bytes: 1211734,
++                                            instructions: 345106,
++                                            mem_bytes: 1212198,
+                                             disk_read_entries: 0,
+                                             memory_read_entries: 2,
+                                             write_entries: 0,
+@@ -2074,7 +2074,7 @@ mod cap_58_constructor {
+                                     ),
+                                 ),
+                                 resources: SubInvocationResources {
+-                                    instructions: 545254,
++                                    instructions: 544862,
+                                     mem_bytes: 0,
+                                     disk_read_entries: 0,
+                                     memory_read_entries: 0,
+diff --git a/soroban-env-host/src/test/lifetime_extension.rs b/soroban-env-host/src/test/lifetime_extension.rs
+index 4f97a2fa..c7398187 100644
+--- a/soroban-env-host/src/test/lifetime_extension.rs
++++ b/soroban-env-host/src/test/lifetime_extension.rs
+@@ -76,6 +76,35 @@ mod separate_instance_code_extension {
+         assert_eq!(entry_with_live_until.1, Some(9090));
+     }
+ 
++    #[test]
++    fn code_ttl_allocation_is_independent_of_instance_storage() -> Result<(), crate::HostError> {
++        use crate::xdr::{ContractCostType::MemAlloc, ScMapEntry, ScVal};
++
++        let allocated = |entries: u32, v2: bool| -> Result<_, crate::HostError> {
++            let InstanceCodeTest { host, contract, .. } = InstanceCodeTest::setup();
++            let key = host.contract_instance_ledger_key(&contract)?;
++            let map: Vec<_> = (0..entries)
++                .map(|i| ScMapEntry {
++                    key: ScVal::U32(i),
++                    val: ScVal::U32(i),
++                })
++                .collect();
++            host.store_contract_instance(None, Some(map.try_into().unwrap()), contract, &key)?;
++            let budget = host.budget_ref();
++            budget.reset_tracker()?;
++            if v2 {
++                host.extend_contract_code_ttl_v2(&key, 5000, 0, 5000)?;
++            } else {
++                host.extend_contract_code_ttl_from_contract_id(key, 5, 5000)?;
++            }
++            Ok(budget.get_tracker(MemAlloc)?.inputs)
++        };
++        for v2 in [false, true] {
++            assert_eq!(allocated(0, v2)?, allocated(64, v2)?);
++        }
++        Ok(())
++    }
++
+     #[test]
+     fn extend_only_code() {
+         let InstanceCodeTest {
+diff --git a/soroban-env-host/src/test/num.rs b/soroban-env-host/src/test/num.rs
+index 77f87ced..fa99f145 100644
+--- a/soroban-env-host/src/test/num.rs
++++ b/soroban-env-host/src/test/num.rs
+@@ -277,6 +277,63 @@ where
+     Ok(())
+ }
+ 
++#[test]
++fn test_256_bit_operand_visits() -> Result<(), HostError> {
++    use crate::xdr::ContractCostType::VisitObject;
++
++    let host = Host::test_host();
++    let budget = host.as_budget();
++    let max = U256Val::try_from_val(&host, &U256::MAX)?;
++    let min = I256Val::try_from_val(&host, &I256::MIN)?;
++
++    // Keep the results inline so only input objects incur visits. Each
++    // object gets one argument integrity check and one typed read.
++    budget.reset_tracker()?;
++    let zero = host.u256_sub(max, max)?;
++    assert_eq!(budget.get_tracker(VisitObject)?.iterations, 4);
++    assert_eq!(U256::try_from_val(&host, &zero.to_val())?, U256::ZERO);
++
++    budget.reset_tracker()?;
++    let neg_one = host.i256_shr(min, 255_u32.into())?;
++    assert_eq!(budget.get_tracker(VisitObject)?.iterations, 2);
++    assert_eq!(I256::try_from_val(&host, &neg_one.to_val())?, I256::new(-1));
++
++    budget.reset_tracker()?;
++    let sum = host.i256_checked_add(neg_one, neg_one)?;
++    assert_eq!(budget.get_tracker(VisitObject)?.iterations, 0);
++    assert_eq!(I256::try_from_val(&host, &sum)?, I256::new(-2));
++    Ok(())
++}
++
++#[test]
++fn u256_identities_charge_comparisons_and_preserve_domain_errors() -> Result<(), HostError> {
++    use crate::xdr::ContractCostType::{Int256AddSub, Int256Div, Int256Mul, Int256Shift, MemCmp};
++
++    let host = Host::test_host();
++    let budget = host.as_budget();
++    let zero = U256::ZERO;
++    let one = U256::ONE;
++    let max = U256::MAX;
++    budget.reset_tracker()?;
++    check_num_arith_ok(&host, zero, max, Host::u256_add, max)?;
++    check_num_arith_ok(&host, max, zero, Host::u256_sub, max)?;
++    check_num_arith_ok(&host, max, zero, Host::u256_mul, zero)?;
++    check_num_arith_ok(&host, one, max, Host::u256_div, zero)?;
++    check_num_arith_ok(&host, one, max, Host::u256_rem_euclid, one)?;
++    check_num_arith_rhs_u32_ok(&host, zero, 255, Host::u256_shl, zero)?;
++    for cost in [Int256AddSub, Int256Mul, Int256Div, Int256Shift] {
++        assert_eq!(budget.get_tracker(cost)?.iterations, 0);
++    }
++    assert!(budget.get_tracker(MemCmp)?.iterations >= 8);
++
++    check_num_arith_expect_err(&host, zero, zero, Host::u256_div)?;
++    check_num_arith_expect_err(&host, zero, zero, Host::u256_rem_euclid)?;
++    check_num_arith_rhs_u32_expect_err(&host, zero, 256, Host::u256_shr)?;
++    assert_eq!(budget.get_tracker(Int256Div)?.iterations, 2);
++    assert_eq!(budget.get_tracker(Int256Shift)?.iterations, 1);
++    Ok(())
++}
++
+ #[test]
+ fn test_u256_arith() -> Result<(), HostError> {
+     let host = observe_host!(Host::test_host());
+diff --git a/soroban-env-host/src/test/stellar_asset_contract.rs b/soroban-env-host/src/test/stellar_asset_contract.rs
+index a0cb797a..137a783b 100644
+--- a/soroban-env-host/src/test/stellar_asset_contract.rs
++++ b/soroban-env-host/src/test/stellar_asset_contract.rs
+@@ -3814,8 +3814,8 @@ fn test_custom_account_auth() {
+                 ),
+             ),
+             resources: SubInvocationResources {
+-                instructions: 1144595,
+-                mem_bytes: 1213682,
++                instructions: 1123977,
++                mem_bytes: 1216282,
+                 disk_read_entries: 1,
+                 memory_read_entries: 5,
+                 write_entries: 2,
+@@ -3840,8 +3840,8 @@ fn test_custom_account_auth() {
+                         ),
+                     ),
+                     resources: SubInvocationResources {
+-                        instructions: 1040934,
+-                        mem_bytes: 1201189,
++                        instructions: 1038733,
++                        mem_bytes: 1201397,
+                         disk_read_entries: 0,
+                         memory_read_entries: 3,
+                         write_entries: 0,
